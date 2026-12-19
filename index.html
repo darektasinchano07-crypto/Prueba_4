@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LA Dentist — Gentle, modern dentistry in Los Angeles (concept)</title>
+  <meta name="description" content="Concept redesign by Kairo Labs. General, cosmetic and implant dentistry, Invisalign and same-day emergency care in Los Angeles.">
+  <meta name="theme-color" content="#faf5ee">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..500,100;1,9..144,300..500,100&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-tooth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5c-2.6 0-4 2.1-4 4.6 0 2.4 1 3.9 1.6 6.2.6 2.5.9 6.2 2.6 6.2 1.6 0 1.6-4.6 4.3-4.6s2.7 4.6 4.3 4.6c1.7 0 2-3.7 2.6-6.2.6-2.3 1.6-3.8 1.6-6.2 0-2.5-1.4-4.6-4-4.6-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.4 2.4M15.3 15.3l2.4 2.4M6.3 17.7l2.4-2.4M15.3 8.7l2.4-2.4"/></symbol>
+    <symbol id="i-implant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10c0 3-1.5 5-5 5s-5-2-5-5Z"/><path d="M9 11h6M9.5 14h5M10 17h4M11 20h2"/></symbol>
+    <symbol id="i-aligner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10c2.5 4 5.5 6 9 6s6.5-2 9-6"/><path d="M5 9.5V8M8.5 12V10M12 13V11M15.5 12v-2M19 9.5V8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.8 4.3-2.2 1.4a11 11 0 0 0 6.2 6.2l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4 3.5 3 3-2.5 5 4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9L12 2.8Z"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="urgent-bar">
+  <div class="container">
+    <span class="pulse-dot" aria-hidden="true"></span>
+    <span><span class="long">Toothache or a broken tooth? </span>Same-day emergency visits</span>
+    <a href="tel:+13105550142">Call (310) 555-0142</a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html" rel="home" aria-label="LA Dentist, home">
+      <span class="brand-mark"><svg><use href="#i-tooth"/></svg></span>
+      <span class="brand-name">LA Dentist<span>Los Angeles, California</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="team.html">Our Team</a></li>
+        <li><a href="gallery.html">Smile Gallery</a></li>
+        <li><a href="first-visit.html">First Visit &amp; Insurance</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-phone" href="tel:+13105550142">(310) 555-0142</a>
+      <a class="btn" href="contact.html">Book a visit</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav">
+  <ul>
+    <li><a class="mobile-link" href="index.html" aria-current="page">Home</a></li>
+    <li><a class="mobile-link" href="services.html">Services</a></li>
+    <li><a class="mobile-link" href="team.html">Our Team</a></li>
+    <li><a class="mobile-link" href="gallery.html">Smile Gallery</a></li>
+    <li><a class="mobile-link" href="first-visit.html">First Visit &amp; Insurance</a></li>
+    <li><a class="mobile-link" href="contact.html">Contact</a></li>
+  </ul>
+  <div class="mobile-nav-actions">
+    <a class="btn btn--lg" href="contact.html">Book an appointment</a>
+    <a class="btn btn--ghost btn--lg" href="tel:+13105550142"><svg><use href="#i-phone"/></svg>(310) 555-0142</a>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <a class="hero-rating" href="#reviews" data-reveal>
+          <span class="avatars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="stars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>
+          <span><strong>4.9</strong> from 1,200+ reviews</span>
+        </a>
+
+        <h1 class="display" id="hero-title" data-reveal style="--d:.08s">Dentistry that feels like <em>coming home</em></h1>
+
+        <p class="lead" data-reveal style="--d:.16s">Cleanings, smile makeovers, implants and Invisalign — from a Los Angeles team that takes its time with you.</p>
+
+        <div class="hero-actions" data-reveal style="--d:.24s">
+          <a class="btn btn--lg" href="contact.html">Book an appointment <svg><use href="#i-arrow"/></svg></a>
+          <a class="btn btn--ghost btn--lg" href="tel:+13105550142"><svg><use href="#i-phone"/></svg>Call us</a>
+        </div>
+
+        <div class="hero-meta" data-reveal style="--d:.32s">
+          <span><svg><use href="#i-check"/></svg>New patients welcome</span>
+          <span><svg><use href="#i-check"/></svg>Most PPO plans accepted</span>
+          <span><svg><use href="#i-check"/></svg>Open Saturdays</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal="fade" style="--d:.1s">
+        <div class="ph ph--peach" role="img" aria-label="Photo placeholder: patient smiling in a warm, sunlit treatment room">
+          <span class="ph-label"><svg><use href="#i-image"/></svg>Photo · Patient smiling, warm natural light</span>
+        </div>
+        <div class="hero-card">
+          <span class="icon-circle"><svg><use href="#i-leaf"/></svg></span>
+          <div><strong>Calm, unhurried visits</strong><span>Blankets, headphones &amp; time to ask</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Proof strip -->
+  <section class="proof" aria-label="At a glance">
+    <div class="container proof-grid">
+      <div class="proof-item" data-reveal><strong>4.9 / 5</strong><span>Average patient rating</span></div>
+      <div class="proof-item" data-reveal style="--d:.06s"><strong>1,200+</strong><span>Verified reviews</span></div>
+      <div class="proof-item" data-reveal style="--d:.12s"><strong>5</strong><span>Dentists under one roof</span></div>
+      <div class="proof-item" data-reveal style="--d:.18s"><strong>Same day</strong><span>Emergency appointments</span></div>
+    </div>
+  </section>
+
+  <!-- 3. Featured services -->
+  <section class="section" aria-labelledby="services-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <h2 class="h2" id="services-title" data-reveal>Everything your smile needs, <em>in one place</em></h2>
+        <p class="body" data-reveal style="--d:.08s">From your six-month cleaning to a full smile makeover, you'll see the same familiar faces — and get a clear plan and price before any treatment starts.</p>
+      </div>
+
+      <div class="services-layout">
+        <div class="services-visual" data-reveal="fade">
+          <div class="ph ph--sage" role="img" aria-label="Photo placeholder: treatment room with warm lighting and plants">
+            <span class="ph-label"><svg><use href="#i-image"/></svg>Photo · Treatment room, warm lighting</span>
+          </div>
+        </div>
+
+        <ul class="service-list" role="list">
+          <li data-reveal>
+            <a class="service-row" href="services.html#general">
+              <span class="icon-circle"><svg><use href="#i-tooth"/></svg></span>
+              <span>
+                <h3 class="h3">General dentistry</h3>
+                <p>Check-ups, cleanings, fillings and gentle care for the whole family.</p>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--d:.05s">
+            <a class="service-row" href="services.html#cosmetic">
+              <span class="icon-circle"><svg><use href="#i-sparkle"/></svg></span>
+              <span>
+                <h3 class="h3">Cosmetic dentistry</h3>
+                <p>A brighter, more even smile that still looks like you.</p>
+                <span class="service-tags"><span class="tag">Veneers</span><span class="tag">Whitening</span><span class="tag">Bonding</span></span>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--d:.1s">
+            <a class="service-row" href="implants.html">
+              <span class="icon-circle"><svg><use href="#i-implant"/></svg></span>
+              <span>
+                <h3 class="h3">Dental implants</h3>
+                <p>Replace a missing tooth with one that looks, feels and works like your own.</p>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--d:.15s">
+            <a class="service-row" href="services.html#orthodontics">
+              <span class="icon-circle"><svg><use href="#i-aligner"/></svg></span>
+              <span>
+                <h3 class="h3">Orthodontics &amp; Invisalign</h3>
+                <p>Straighten your teeth with clear aligners almost no one will notice.</p>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
+          </li>
+          <li data-reveal style="--d:.2s">
+            <a class="service-row" href="services.html#emergency">
+              <span class="icon-circle"><svg><use href="#i-alert"/></svg></span>
+              <span>
+                <h3 class="h3">Emergency care</h3>
+                <p>Toothache, a chipped tooth or swelling? Call — we keep same-day slots open.</p>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Before / after preview -->
+  <section class="section ba-section" aria-labelledby="ba-title">
+    <div class="container ba-layout">
+      <div class="ba-copy">
+        <h2 class="h2" id="ba-title" data-reveal>Real smiles, <em>real results</em></h2>
+        <p class="lead" data-reveal style="--d:.08s">Drag the slider to see what changed. Every result in our gallery is a patient of ours.</p>
+        <ul class="ba-points" role="list" data-reveal style="--d:.14s">
+          <li><svg><use href="#i-check"/></svg>Porcelain veneers and whitening</li>
+          <li><svg><use href="#i-check"/></svg>Planned with a digital smile preview</li>
+          <li><svg><use href="#i-check"/></svg>Finished in two visits</li>
+        </ul>
+        <a class="btn btn--peach" href="gallery.html" data-reveal style="--d:.2s">See the Smile Gallery <svg><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <div data-reveal="fade" style="--d:.1s">
+        <div class="compare">
+          <div class="compare-pane before ph" role="img" aria-label="Before photo placeholder">
+            <span class="ph-label"><svg><use href="#i-image"/></svg>Before</span>
+          </div>
+          <div class="compare-pane after ph ph--peach" role="img" aria-label="After photo placeholder">
+            <span class="ph-label"><svg><use href="#i-image"/></svg>After</span>
+          </div>
+          <input type="range" min="0" max="100" value="50" aria-label="Compare before and after">
+          <span class="compare-handle" aria-hidden="true"><span class="compare-knob"><svg><use href="#i-drag"/></svg></span></span>
+        </div>
+        <p class="compare-caption"><svg width="16" height="16"><use href="#i-drag"/></svg>Drag to compare · Patient photos placeholder</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Reviews -->
+  <section class="section" id="reviews" aria-labelledby="reviews-title">
+    <div class="container">
+      <div class="reviews-head">
+        <div class="section-head" style="margin:0">
+          <h2 class="h2" id="reviews-title" data-reveal>One of the most loved practices <em>in Los Angeles</em></h2>
+          <p class="body" data-reveal style="--d:.08s">Patients come for the results and stay because they finally stopped dreading the dentist.</p>
+        </div>
+        <div class="rating-board" data-reveal style="--d:.12s">
+          <span class="score">4.9</span>
+          <div>
+            <span class="stars" aria-label="5 out of 5 stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span>
+            <p>Average across 1,200+ reviews</p>
+          </div>
+          <div class="rating-sources">
+            <span class="tag">Google</span><span class="tag">Yelp</span><span class="tag">Healthgrades</span>
+            <span class="sample-note">Sample figures</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-grid">
+        <figure class="review-card" data-reveal>
+          <blockquote>“I hadn't been to a dentist in eight years because I was so anxious. They explained every step, never rushed me, and now I actually look forward to my cleanings.”</blockquote>
+          <figcaption class="review-author"><i>M</i><div><strong>Maya R.</strong><span>Sample review · Google</span></div></figcaption>
+        </figure>
+        <figure class="review-card" data-reveal style="--d:.06s">
+          <blockquote>“Cracked a tooth on a Saturday morning and was seen the same day. Kind, fast and they told me the price up front.”</blockquote>
+          <figcaption class="review-author"><i>J</i><div><strong>Jordan T.</strong><span>Sample review · Yelp</span></div></figcaption>
+        </figure>
+        <figure class="review-card" data-reveal style="--d:.12s">
+          <blockquote>“My implant looks exactly like my other teeth. Nobody can tell which one it is.”</blockquote>
+          <figcaption class="review-author"><i>S</i><div><strong>Sofia L.</strong><span>Sample review · Google</span></div></figcaption>
+        </figure>
+        <figure class="review-card" data-reveal style="--d:.06s">
+          <blockquote>“The whole team is warm and funny. Invisalign was so much easier than I expected.”</blockquote>
+          <figcaption class="review-author"><i>D</i><div><strong>Daniel K.</strong><span>Sample review · Google</span></div></figcaption>
+        </figure>
+        <figure class="review-card" data-reveal style="--d:.12s">
+          <blockquote>“They checked my insurance before I came in, so there were no surprises at checkout.”</blockquote>
+          <figcaption class="review-author"><i>A</i><div><strong>Ana P.</strong><span>Sample review · Yelp</span></div></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Team preview -->
+  <section class="section" style="padding-top:0" aria-labelledby="team-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <h2 class="h2" id="team-title" data-reveal>Five dentists who <em>know you by name</em></h2>
+        <div data-reveal style="--d:.08s; display:grid; gap:1.25rem; justify-items:start">
+          <p class="body">General, cosmetic and implant dentistry under one roof, so you rarely need a referral.</p>
+          <a class="link-arrow" href="team.html">Meet the team <svg><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+
+      <div class="team-strip">
+        <a class="team-mini" href="team.html" data-reveal>
+          <div class="ph" role="img" aria-label="Portrait placeholder: Dr. Elyassi"><span class="ph-label"><svg><use href="#i-image"/></svg>Portrait</span></div>
+          <strong>Dr. Elyassi</strong>
+        </a>
+        <a class="team-mini" href="team.html" data-reveal style="--d:.06s">
+          <div class="ph ph--sage" role="img" aria-label="Portrait placeholder: Dr. Saadat"><span class="ph-label"><svg><use href="#i-image"/></svg>Portrait</span></div>
+          <strong>Dr. Saadat</strong>
+        </a>
+        <a class="team-mini" href="team.html" data-reveal style="--d:.12s">
+          <div class="ph ph--peach" role="img" aria-label="Portrait placeholder: Dr. David Sewell"><span class="ph-label"><svg><use href="#i-image"/></svg>Portrait</span></div>
+          <strong>Dr. David Sewell</strong>
+        </a>
+        <a class="team-mini" href="team.html" data-reveal style="--d:.18s">
+          <div class="ph" role="img" aria-label="Portrait placeholder: Dr. Fariba Aslemand"><span class="ph-label"><svg><use href="#i-image"/></svg>Portrait</span></div>
+          <strong>Dr. Fariba Aslemand</strong>
+        </a>
+        <a class="team-mini" href="team.html" data-reveal style="--d:.24s">
+          <div class="ph ph--sage" role="img" aria-label="Portrait placeholder: Dr. Livier Mora"><span class="ph-label"><svg><use href="#i-image"/></svg>Portrait</span></div>
+          <strong>Dr. Livier Mora</strong>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. First visit -->
+  <section class="section" style="padding-top:0" aria-labelledby="visit-steps-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="h2" id="visit-steps-title" data-reveal>Your first visit, <em>step by step</em></h2>
+        <p class="body" data-reveal style="--d:.08s">No surprises. Here's exactly what happens when you book with us.</p>
+      </div>
+      <ol class="steps" role="list">
+        <li class="step" data-reveal>
+          <span class="step-n">1</span>
+          <h3 class="h3">Book in a minute</h3>
+          <p class="body">Pick a time online or call us. We check your insurance before you arrive.</p>
+        </li>
+        <li class="step" data-reveal style="--d:.08s">
+          <span class="step-n">2</span>
+          <h3 class="h3">Exam &amp; conversation</h3>
+          <p class="body">Digital X-rays, a full check-up and time to talk about what you'd like to change.</p>
+        </li>
+        <li class="step" data-reveal style="--d:.16s">
+          <span class="step-n">3</span>
+          <h3 class="h3">A clear plan</h3>
+          <p class="body">You leave with your options, the cost of each and what your plan covers.</p>
+        </li>
+      </ol>
+      <p style="margin-top:2rem" data-reveal><a class="link-arrow" href="first-visit.html">What to expect at your first visit <svg><use href="#i-arrow"/></svg></a></p>
+    </div>
+  </section>
+
+  <!-- 8. Insurance -->
+  <section class="section" style="padding-top:0" aria-labelledby="insurance-title">
+    <div class="container">
+      <div class="insurance-wrap" data-reveal>
+        <div style="display:grid; gap:1.25rem; justify-items:start">
+          <h2 class="h2" id="insurance-title">We work with <em>your insurance</em></h2>
+          <p class="body">We accept most PPO plans and file the claim for you. No insurance? Ask about our in-house membership and monthly payment plans.</p>
+          <div class="pay-row">
+            <span class="tag">Monthly financing</span><span class="tag">HSA / FSA</span><span class="tag">All major cards</span>
+          </div>
+          <a class="link-arrow" href="first-visit.html#insurance">Insurance &amp; payment details <svg><use href="#i-arrow"/></svg></a>
+        </div>
+        <div>
+          <ul class="insurer-grid" role="list" aria-label="Accepted insurance plans">
+            <li>Delta Dental</li>
+            <li>MetLife</li>
+            <li>Cigna</li>
+            <li>Aetna</li>
+            <li>Guardian</li>
+            <li>United Concordia</li>
+            <li>Blue Shield</li>
+            <li>Principal</li>
+            <li>+ many more</li>
+          </ul>
+          <p class="sample-note" style="margin-top:1rem">Sample list — plans to be confirmed with the clinic</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Location & hours -->
+  <section class="section" style="padding-top:0" aria-labelledby="location-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="h2" id="location-title" data-reveal>Come <em>say hello</em></h2>
+      </div>
+
+      <div class="visit-layout">
+        <div class="ph ph--sage map-ph" role="img" aria-label="Map placeholder showing the clinic location" data-reveal="fade">
+          <span class="pin" aria-hidden="true"></span>
+          <span class="ph-label"><svg><use href="#i-pin"/></svg>Map embed · Google Maps</span>
+        </div>
+
+        <div class="visit-card" data-reveal style="--d:.08s">
+          <div>
+            <p class="kicker">Address</p>
+            <address>1234 Wilshire Blvd, Suite 200<br>Los Angeles, CA 90017</address>
+            <p class="small" style="margin-top:.5rem">Free validated parking in the building</p>
+          </div>
+          <div>
+            <p class="kicker">Opening hours</p>
+            <dl class="hours">
+              <div data-day="1,2,3,4"><dt>Monday – Thursday</dt><dd>8:00 – 18:00</dd></div>
+              <div data-day="5"><dt>Friday</dt><dd>8:00 – 16:00</dd></div>
+              <div data-day="6"><dt>Saturday</dt><dd>9:00 – 14:00</dd></div>
+              <div data-day="0"><dt>Sunday</dt><dd>Emergencies only</dd></div>
+            </dl>
+          </div>
+          <div class="visit-actions">
+            <a class="btn" href="contact.html">Book an appointment</a>
+            <a class="btn btn--cream" href="tel:+13105550142"><svg><use href="#i-phone"/></svg>(310) 555-0142</a>
+          </div>
+          <span class="sample-note">Sample address, phone and hours</span>
+        </div>
+      </div>
+
+      <div class="emergency-card" data-reveal>
+        <span class="icon-circle"><svg><use href="#i-alert"/></svg></span>
+        <div>
+          <h3 class="h3">In pain right now?</h3>
+          <p class="body">Call us and describe what happened. We keep same-day slots for emergencies.</p>
+        </div>
+        <a class="btn btn--urgent btn--lg" href="tel:+13105550142"><svg><use href="#i-phone"/></svg>Emergency line</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Final CTA -->
+  <section class="cta" aria-labelledby="cta-title" data-reveal>
+    <h2 class="h1" id="cta-title">Ready for a dentist <em>you'll actually like?</em></h2>
+    <p class="lead">Book online in about a minute. New patients are always welcome.</p>
+    <div class="cta-actions">
+      <a class="btn btn--lg" href="contact.html">Book an appointment <svg><use href="#i-arrow"/></svg></a>
+      <a class="btn btn--ghost btn--lg" href="tel:+13105550142"><svg><use href="#i-phone"/></svg>(310) 555-0142</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="LA Dentist, home">
+          <span class="brand-mark"><svg><use href="#i-tooth"/></svg></span>
+          <span class="brand-name">LA Dentist<span>Los Angeles, California</span></span>
+        </a>
+        <p>Gentle, modern dentistry for the whole family in the heart of Los Angeles.</p>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <ul>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="team.html">Our Team</a></li>
+          <li><a href="gallery.html">Smile Gallery</a></li>
+          <li><a href="first-visit.html">First Visit &amp; Insurance</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Popular treatments</h4>
+        <ul>
+          <li><a href="implants.html">Dental implants</a></li>
+          <li><a href="services.html#orthodontics">Invisalign</a></li>
+          <li><a href="services.html#cosmetic">Veneers &amp; whitening</a></li>
+          <li><a href="services.html#emergency">Emergency care</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="tel:+13105550142">(310) 555-0142</a></li>
+          <li><a href="contact.html">Book online</a></li>
+          <li>1234 Wilshire Blvd, Suite 200<br>Los Angeles, CA 90017</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <ul class="footer-legal" role="list">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Accessibility</a></li>
+        <li><a href="#">HIPAA Notice</a></li>
+      </ul>
+      <span class="kairo-credit">Concept redesign by Kairo Labs</span>
+    </div>
+    <p class="footer-disclaimer">This is an unofficial concept for a portfolio, not the clinic's website. Address, phone, hours, ratings, reviews and insurance plans are placeholders. © <span data-year></span></p>
+  </div>
+</footer>
+
+<div class="mobile-cta">
+  <a class="btn call" href="tel:+13105550142" aria-label="Call the clinic"><svg><use href="#i-phone"/></svg></a>
+  <a class="btn" href="contact.html">Book an appointment</a>
+</div>
+
+</body>
+</html>
