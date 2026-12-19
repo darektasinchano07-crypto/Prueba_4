@@ -1,0 +1,23 @@
+# Photo credits
+
+Sample photos from [Unsplash](https://unsplash.com) (Unsplash License), used as placeholders for this concept.
+Replace them with the clinic's own photos before any real use.
+
+| File | Unsplash photo id |
+|---|---|
+| img/hero-clinic.jpg | 1629909615184-74f495363b67 |
+| img/service-general.jpg | 1606811971618-4486d14f3f99 |
+| img/service-cosmetic.jpg | 1494790108377-be9c29b29330 |
+| img/service-implants.jpg | 1588776814546-1ffcf47267a5 |
+| img/service-ortho.jpg | 1609840114035-3c981b782dfe |
+| img/service-emergency.jpg | 1606265752439-1f18756aa5fc |
+| img/dr-elyassi.jpg | 1622253692010-333f2da6031d |
+| img/dr-saadat.jpg | 1580489944761-15a19d654956 |
+| img/dr-sewell.jpg | 1612349317150-e413f6a5b16d |
+| img/dr-aslemand.jpg | 1559839734-2b71ea197ec2 |
+| img/dr-mora.jpg | 1594824476967-48c8b964273f |
+| img/avatar-1.jpg | 1438761681033-6461ffad8d80 |
+| img/avatar-2.jpg | 1507003211169-0a1dd7228f2d |
+| img/avatar-3.jpg | 1544005313-94ddf0286df2 |
+
+Hero video: add a free Pexels clip at `video/hero.mp4` (Pexels License).

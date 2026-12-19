@@ -73,6 +73,21 @@
     set();
   });
 
+  /* Hero video: pause control, and no autoplay for reduced motion */
+  var video = document.querySelector(".hero-media video");
+  var vToggle = document.querySelector(".video-toggle");
+  if (video) {
+    if (reduce) { video.removeAttribute("autoplay"); video.pause(); }
+    if (vToggle) {
+      var sync = function () { vToggle.setAttribute("aria-pressed", String(video.paused)); vToggle.setAttribute("aria-label", video.paused ? "Play background video" : "Pause background video"); };
+      vToggle.addEventListener("click", function () { if (video.paused) { video.play(); } else { video.pause(); } });
+      video.addEventListener("play", sync);
+      video.addEventListener("playing", function () { vToggle.hidden = false; });
+      video.addEventListener("pause", sync);
+      sync();
+    }
+  }
+
   /* Highlight today's opening hours */
   var today = new Date().getDay(); // 0 = Sunday
   document.querySelectorAll(".hours [data-day]").forEach(function (row) {
