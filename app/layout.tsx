@@ -13,11 +13,11 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 export const metadata: Metadata = {
   title: `${clinic.name} — Clínica dental en ${clinic.city}`,
   description:
-    "Implantes, ortodoncia invisible, estética y urgencias en Madrid. Precios orientativos, financiación sin intereses y cita online en 5 pasos.",
+    "Clínica dental bilingüe en Los Ángeles: Silver Lake, Santa Monica y West Hollywood. Precios claros, seguros PPO, financiación y cita online en 5 pasos.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f1efea",
+  themeColor: "#faf6f0",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -25,9 +25,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="es-US" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <head>
+        {/* Activa las animaciones de aparición solo si hay JS */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
           Saltar al contenido
         </a>
         <Header />

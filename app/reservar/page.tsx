@@ -12,19 +12,24 @@ type Search = { servicio?: string; dentista?: string; sede?: string };
 export default async function ReservarPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { servicio, dentista, sede } = await searchParams;
   return (
-    <section aria-labelledby="reservar-title" className="frame">
-      <div className="grid grid-cols-1 md:grid-cols-12">
-        <div className="flex items-start gap-3 border-b border-line px-5 py-4 md:col-span-3 md:border-r md:px-6 md:py-6">
-          <span className="label num">08</span>
-          <span className="label text-mute">/</span>
-          <span className="label">Reserva</span>
-        </div>
-        <div className="border-b border-line px-5 py-6 md:col-span-9 md:px-8 md:py-8">
-          <h1 id="reservar-title" className="font-display text-[44px] leading-none md:text-[64px]">
-            Pide tu cita.
+    <section aria-labelledby="reservar-title" className="frame relative pt-6 pb-20 md:pt-10">
+      <span className="glow -top-20 right-[10%] size-[360px]" aria-hidden />
+      <div className="relative grid gap-4 md:grid-cols-12 md:items-end">
+        <div className="md:col-span-8">
+          <p className="eyebrow">
+            <b>08</b> Reserva
+          </p>
+          <h1 id="reservar-title" className="mt-5 font-display text-[44px] leading-[1.02] md:text-[64px]">
+            Pide tu cita, <span className="sunmark">sin prisas</span>.
           </h1>
-          <p className="mt-3 text-[15px] text-ink-2">Dos minutos, sin registro. ¿Prefieres hablar? Llama al <a className="num underline underline-offset-4" href={`tel:${clinic.mainPhone.replace(/\s/g, "")}`}>{clinic.mainPhone}</a>.</p>
         </div>
+        <p className="text-[15px] text-ink-2 md:col-span-4 md:pb-2">
+          Dos minutos, sin registro. ¿Prefieres hablar? Llama al{" "}
+          <a className="num underline underline-offset-4" href={`tel:+1${clinic.mainPhone.replace(/\D/g, "")}`}>
+            {clinic.mainPhone}
+          </a>
+          .
+        </p>
       </div>
       <BookingWizard initialService={servicio} initialDentist={dentista} initialLocation={sede} />
     </section>

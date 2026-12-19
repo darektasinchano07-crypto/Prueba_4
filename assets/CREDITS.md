@@ -21,3 +21,14 @@ Replace them with the clinic's own photos before any real use.
 | img/avatar-3.jpg | 1544005313-94ddf0286df2 |
 
 Hero video: add a free Pexels clip at `video/hero.mp4` (Pexels License).
+
+Añadidas en la v2 (Unsplash License):
+
+| File | Unsplash photo id |
+|---|---|
+| public/img/smile-1.jpg | 1507003211169-0a1dd7228f2d |
+| public/img/smile-2.jpg | 1539571696357-5a69c17a67c6 |
+| public/img/smile-3.jpg | 1573496359142-b8d87734a5a2 |
+| public/img/smile-4.jpg | 1500648767791-00dcc994a43e |
+| public/img/la-skyline.jpg | 1515896769750-31548aa180ed |
+| public/img/la-street.jpg | 1542737579-ba0a385f3b84 |

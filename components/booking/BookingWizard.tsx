@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, CalendarPlus, Check, Copy, Download, MessageCircle, RotateCcw } from "lucide-react";
-import { formatPrice, getDentist, getLocation, getService, services, type Weekday } from "@/data/clinic";
+import { formatPrice, formatTime, getDentist, getLocation, getService, services, type Weekday } from "@/data/clinic";
 import {
   STEPS,
   cancelBooking,
@@ -130,19 +130,19 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
   const setPatient = (patch: Partial<BookingDraft["patient"]>) => setDraft((d) => ({ ...d, patient: { ...d.patient, ...patch } }));
 
   if (!mounted) {
-    return <div className="min-h-[60vh] border-t border-line" aria-busy="true" />;
+    return <div className="card mt-8 min-h-[60vh]" aria-busy="true" />;
   }
 
   return (
-    <div className={`grid grid-cols-1 border-t border-line lg:grid-cols-12 ${step < 4 ? "max-lg:pb-14" : ""}`}>
+    <div className={`mt-8 grid grid-cols-1 gap-6 md:mt-10 lg:grid-cols-12 lg:gap-8 ${step < 4 ? "max-lg:pb-20" : ""}`}>
       {/* Columna principal */}
-      <div className="flex min-w-0 flex-col lg:col-span-8 lg:border-r lg:border-line">
+      <div className="card flex min-w-0 flex-col lg:col-span-8">
         <Stepper step={step} maxReachable={booking ? 4 : Math.max(step, initial.step)} onGo={(n) => !booking && n < step && go(n)} />
 
-        <div key={step} className="rise flex-1 px-5 py-8 md:px-8">
+        <div key={step} className="rise flex-1 px-5 py-8 md:px-10 md:py-10">
           {step === 0 && (
             <StepBlock title="¿Qué necesitas?" hint="Si no lo tienes claro, elige primera visita: te orientamos sin compromiso.">
-              <div role="radiogroup" aria-label="Servicio" className="grid gap-px border border-line bg-line sm:grid-cols-2">
+              <div role="radiogroup" aria-label="Servicio" className="grid gap-3 sm:grid-cols-2">
                 {services.map((s) => {
                   const selected = s.id === draft.serviceId;
                   return (
@@ -160,9 +160,9 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                           time: null,
                         }))
                       }
-                      className="flex gap-4 bg-paper p-4 text-left transition-colors aria-checked:bg-ink aria-checked:text-paper"
+                      className="flex gap-4 p-3.5 rounded-2xl border border-line bg-card text-left transition-[background-color,border-color,color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-[var(--shadow-soft)] aria-checked:border-ink aria-checked:bg-ink aria-checked:text-paper"
                     >
-                      <span className="relative size-16 shrink-0 overflow-hidden">
+                      <span className="relative size-16 shrink-0 overflow-hidden rounded-xl">
                         <Image src={s.image} alt="" fill sizes="64px" className="object-cover" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -182,15 +182,15 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
 
           {step === 1 && (
             <StepBlock title="¿Con quién?" hint={`Especialistas para ${service?.name.toLowerCase()}.`}>
-              <div role="radiogroup" aria-label="Dentista" className="grid gap-px border border-line bg-line sm:grid-cols-2">
+              <div role="radiogroup" aria-label="Dentista" className="grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
                   role="radio"
                   aria-checked={draft.dentistId === "any"}
                   onClick={() => setDraft((d) => ({ ...d, dentistId: "any", time: null }))}
-                  className="flex items-center gap-4 bg-paper p-4 text-left aria-checked:bg-ink aria-checked:text-paper sm:col-span-2"
+                  className="flex items-center gap-4 p-3.5 sm:col-span-2 rounded-2xl border border-line bg-card text-left transition-[background-color,border-color,color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-[var(--shadow-soft)] aria-checked:border-ink aria-checked:bg-ink aria-checked:text-paper"
                 >
-                  <span className="grid size-14 shrink-0 place-items-center border border-current text-[20px]">✱</span>
+                  <span className="grid size-14 shrink-0 place-items-center rounded-full bg-sun text-[20px] text-ink">✱</span>
                   <span className="flex-1">
                     <span className="block text-[16px] font-medium">Primer dentista disponible</span>
                     <span className="mt-1 block text-[13px] opacity-75">Más huecos y antes. Recomendado.</span>
@@ -204,9 +204,9 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                     role="radio"
                     aria-checked={draft.dentistId === d.id}
                     onClick={() => setDraft((x) => ({ ...x, dentistId: d.id, time: null }))}
-                    className="flex items-center gap-4 bg-paper p-4 text-left aria-checked:bg-ink aria-checked:text-paper"
+                    className="flex items-center gap-4 p-3.5 rounded-2xl border border-line bg-card text-left transition-[background-color,border-color,color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-[var(--shadow-soft)] aria-checked:border-ink aria-checked:bg-ink aria-checked:text-paper"
                   >
-                    <span className="relative size-14 shrink-0 overflow-hidden bg-paper-2">
+                    <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-paper-2">
                       <Image src={d.image} alt="" fill sizes="56px" className="object-cover object-top" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -226,15 +226,15 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
           {step === 2 && (
             <StepBlock title="¿Cuándo y dónde?" hint="Los huecos se actualizan al cambiar de sede o de día.">
               <fieldset className="min-w-0">
-                <legend className="label mb-3 text-mute">Sede</legend>
-                <div className="flex flex-wrap gap-px border border-line bg-line">
+                <legend className="mb-3 text-[13px] font-medium text-ink-2">Sede</legend>
+                <div className="flex flex-wrap gap-2">
                   {availableLocations.map((l) => (
                     <button
                       key={l.id}
                       type="button"
                       aria-pressed={l.id === draft.locationId}
                       onClick={() => setDraft((d) => ({ ...d, locationId: l.id, date: null, time: null }))}
-                      className="flex-1 bg-paper px-4 py-3 text-left text-[14px] aria-pressed:bg-ink aria-pressed:text-paper"
+                      className="min-w-[180px] flex-1 px-4 py-3 text-[14px] rounded-2xl border border-line bg-card text-left transition-[background-color,border-color,color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-[var(--shadow-soft)] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
                     >
                       <span className="block font-medium">{l.district}</span>
                       <span className="block text-[12px] opacity-70">{l.address}</span>
@@ -244,9 +244,9 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
               </fieldset>
 
               <fieldset className="mt-8 min-w-0">
-                <legend className="label mb-3 text-mute">Día</legend>
+                <legend className="mb-3 text-[13px] font-medium text-ink-2">Día</legend>
                 <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0">
-                  <div className="flex w-max gap-px border border-line bg-line md:grid md:w-full md:grid-cols-7">
+                  <div className="flex w-max gap-2 py-1 md:grid md:w-full md:grid-cols-7">
                     {days.map((iso) => {
                       const d = fromISODate(iso);
                       const ok = dayAvailability[iso];
@@ -259,11 +259,11 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                           aria-pressed={selected}
                           aria-label={`${formatLongDate(iso)}${ok ? "" : ", sin huecos"}`}
                           onClick={() => setDraft((x) => ({ ...x, date: iso, time: null }))}
-                          className="num w-[72px] bg-paper px-2 py-3 text-center transition-colors disabled:text-mute disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-paper md:w-auto"
+                          className="num w-[68px] px-2 py-3 text-center disabled:border-transparent disabled:bg-paper-2 disabled:text-mute disabled:opacity-60 disabled:shadow-none md:w-auto rounded-2xl border border-line bg-card transition-[background-color,border-color,color,box-shadow] duration-200 hover:border-ink/30 hover:shadow-[var(--shadow-soft)] aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
                         >
-                          <span className="label block">{["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][d.getDay() as Weekday]}</span>
+                          <span className="block text-[12px] opacity-70">{["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][d.getDay() as Weekday]}</span>
                           <span className="mt-1 block text-[22px] leading-none font-medium">{d.getDate()}</span>
-                          <span className="mt-1 block text-[11px] opacity-70">{d.toLocaleDateString("es-ES", { month: "short" })}</span>
+                          <span className="mt-1 block text-[11px] opacity-70">{d.toLocaleDateString("es-US", { month: "short" })}</span>
                         </button>
                       );
                     })}
@@ -272,11 +272,11 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
               </fieldset>
 
               <fieldset className="mt-8 min-w-0">
-                <legend className="label mb-3 text-mute">Hora {draft.date ? `· ${formatLongDate(draft.date)}` : ""}</legend>
+                <legend className="mb-3 text-[13px] font-medium text-ink-2">Hora {draft.date ? `· ${formatLongDate(draft.date)}` : ""}</legend>
                 {!draft.date ? (
-                  <p className="border border-dashed border-line px-4 py-6 text-[14px] text-mute">Elige un día para ver las horas libres.</p>
+                  <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-[14px] text-mute">Elige un día para ver las horas libres.</p>
                 ) : (
-                  <div className="num grid grid-cols-4 gap-px border border-line bg-line sm:grid-cols-6">
+                  <div className="num grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
                     {slots.map((s) => (
                       <button
                         key={s.time}
@@ -284,9 +284,9 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                         disabled={!s.available}
                         aria-pressed={draft.time === s.time}
                         onClick={() => setDraft((x) => ({ ...x, time: s.time }))}
-                        className="bg-paper py-3 text-[15px] transition-colors disabled:text-mute disabled:line-through disabled:opacity-40 aria-pressed:bg-accent aria-pressed:text-accent-ink"
+                        className="h-11 rounded-full border border-line bg-card text-[14px] transition-[background-color,border-color,color,scale] duration-200 hover:border-ink/40 active:scale-[0.97] disabled:border-transparent disabled:bg-paper-2 disabled:text-mute disabled:line-through disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink"
                       >
-                        {s.time}
+                        {formatTime(s.time)}
                       </button>
                     ))}
                   </div>
@@ -302,7 +302,7 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                   <input id="f-name" className="field" autoComplete="name" value={draft.patient.name} onChange={(e) => setPatient({ name: e.target.value })} aria-invalid={touched && Boolean(errors.name)} aria-describedby="f-name-err" />
                 </Field>
                 <Field label="Teléfono móvil" error={touched ? errors.phone : undefined} id="f-phone">
-                  <input id="f-phone" className="field num" type="tel" inputMode="tel" autoComplete="tel" placeholder="600 000 000" value={draft.patient.phone} onChange={(e) => setPatient({ phone: e.target.value })} aria-invalid={touched && Boolean(errors.phone)} aria-describedby="f-phone-err" />
+                  <input id="f-phone" className="field num" type="tel" inputMode="tel" autoComplete="tel" placeholder="(323) 555-0148" value={draft.patient.phone} onChange={(e) => setPatient({ phone: e.target.value })} aria-invalid={touched && Boolean(errors.phone)} aria-describedby="f-phone-err" />
                 </Field>
                 <Field label="Email" error={touched ? errors.email : undefined} id="f-email">
                   <input id="f-email" className="field" type="email" inputMode="email" autoComplete="email" placeholder="tu@email.com" value={draft.patient.email} onChange={(e) => setPatient({ email: e.target.value })} aria-invalid={touched && Boolean(errors.email)} aria-describedby="f-email-err" />
@@ -311,13 +311,13 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                   <textarea id="f-notes" rows={3} className="field h-auto py-3" value={draft.patient.notes} onChange={(e) => setPatient({ notes: e.target.value })} placeholder="Ej.: me sangran las encías al cepillarme" />
                 </Field>
               </div>
-              <div className="mt-6 grid gap-3 text-[14px]">
+              <div className="mt-6 grid gap-3 rounded-2xl bg-paper-2/70 p-4 text-[14px]">
                 <label className="flex items-start gap-3">
-                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-ink)]" checked={draft.patient.firstVisit} onChange={(e) => setPatient({ firstVisit: e.target.checked })} />
+                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-accent)]" checked={draft.patient.firstVisit} onChange={(e) => setPatient({ firstVisit: e.target.checked })} />
                   Es mi primera vez en {`Alvea`}
                 </label>
                 <label className="flex items-start gap-3">
-                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-ink)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={touched && !consent} />
+                  <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-accent)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={touched && !consent} />
                   <span>
                     Acepto el tratamiento de mis datos para gestionar la cita, según la política de privacidad.
                     {touched && !consent ? <span className="mt-1 block text-[13px] text-warn">Necesario para reservar.</span> : null}
@@ -329,19 +329,19 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
 
           {step === 4 && booking && (
             <StepBlock title="Cita confirmada" hint="Te hemos enviado los detalles por email y SMS.">
-              <div className="border border-ink">
-                <div className="flex items-center gap-3 border-b border-ink bg-ink px-5 py-4 text-paper">
-                  <Check className="size-5" aria-hidden />
+              <div className="overflow-hidden rounded-[var(--radius-card)] border border-line">
+                <div className="flex items-center gap-3 bg-ink px-5 py-4 text-paper">
+                  <span className="grid size-8 place-items-center rounded-full bg-sun text-ink"><Check className="size-4" aria-hidden /></span>
                   <span className="text-[16px] font-medium">Todo listo, {booking.patient.name.split(" ")[0]}.</span>
                 </div>
                 <dl className="num grid gap-px bg-line sm:grid-cols-2">
                   {[
                     ["Fecha", formatLongDate(booking.date)],
-                    ["Hora", booking.time],
+                    ["Hora", formatTime(booking.time)],
                     ["Sede", `${getLocation(booking.locationId)?.name} · ${getLocation(booking.locationId)?.address}`],
                     ["Profesional", getDentist(booking.dentistId)?.name ?? ""],
                   ].map(([k, v]) => (
-                    <div key={k} className="bg-paper px-5 py-4">
+                    <div key={k} className="bg-card px-5 py-4">
                       <dt className="label text-mute">{k}</dt>
                       <dd className="mt-1 text-[16px] first-letter:uppercase">{v}</dd>
                     </div>
@@ -349,7 +349,7 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                 </dl>
               </div>
               <ul className="mt-6 space-y-2 text-[14px] text-ink-2">
-                <li>· Llega 10 minutos antes y trae tu DNI.</li>
+                <li>· Llega 10 minutos antes con una identificación con foto y tu tarjeta del seguro.</li>
                 <li>· Si tomas medicación, trae la lista.</li>
                 <li>· Para cambiar o cancelar, usa «Mis citas» o llama a la sede.</li>
               </ul>
@@ -361,29 +361,29 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
         </div>
 
         {step < 4 && (
-          <div className="z-30 flex border-t border-line bg-paper max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:pb-[env(safe-area-inset-bottom)] lg:sticky lg:bottom-0">
-            <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="flex items-center gap-2 border-r border-line px-5 py-4 text-[14px] disabled:opacity-30 md:px-8">
+          <div className="z-30 flex items-center gap-2 border-t border-line bg-card/95 p-3 backdrop-blur max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:shadow-[0_-8px_24px_-12px_rgb(36_33_29/0.18)] lg:sticky lg:bottom-0 lg:rounded-b-[var(--radius-card)] lg:px-5">
+            <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="btn btn-ghost h-12 px-4 text-[14px] disabled:opacity-30">
               <ArrowLeft className="size-4" aria-hidden /> <span className="hidden sm:inline">Atrás</span>
             </button>
-            <div className="num hidden flex-1 items-center px-5 text-[13px] text-mute md:flex">
+            <div className="num hidden flex-1 items-center px-3 text-[13px] text-mute md:flex">
               Paso {step + 1} de {STEPS.length} · {STEPS[step]}
             </div>
             <button
               type="button"
               onClick={next}
               disabled={submitting || (step !== 3 && !canAdvance)}
-              className="flex flex-1 items-center justify-between gap-3 bg-ink px-5 py-4 text-[15px] font-medium text-paper transition-colors hover:bg-accent disabled:bg-ink-2/40 md:max-w-[320px] md:flex-none md:px-8"
+              className="btn btn-primary group h-12 flex-1 justify-between px-6 text-[15px] disabled:bg-ink-2/30 disabled:text-paper md:max-w-[320px] md:flex-none"
             >
               {step === 3 ? (submitting ? "Confirmando…" : "Confirmar cita") : `Continuar: ${STEPS[step + 1]}`}
-              <ArrowRight className="size-4" aria-hidden />
+              <ArrowRight className="arrow size-4" aria-hidden />
             </button>
           </div>
         )}
       </div>
 
       {/* Resumen lateral fijo */}
-      <aside aria-label="Resumen de la cita" className="border-t border-line lg:col-span-4 lg:border-t-0">
-        <div className="lg:sticky lg:top-16">
+      <aside aria-label="Resumen de la cita" className="lg:col-span-4">
+        <div className="space-y-4 lg:sticky lg:top-24">
           <Summary draft={draft} booking={booking} resolvedDentistId={resolvedDentistId} />
           <MyBookings currentCode={booking?.code} />
         </div>
@@ -395,37 +395,48 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
 /* ------------------------------------------------------------------ piezas */
 
 function Stepper({ step, maxReachable, onGo }: { step: number; maxReachable: number; onGo: (n: number) => void }) {
+  const pct = (Math.min(step, STEPS.length - 1) / (STEPS.length - 1)) * 100;
   return (
-    <ol className="grid grid-cols-5 border-b border-line">
-      {STEPS.map((s, i) => {
-        const done = i < step;
-        const current = i === step;
-        return (
-          <li key={s} className={`border-r border-line last:border-r-0 ${current ? "bg-ink text-paper" : ""}`}>
-            <button
-              type="button"
-              onClick={() => onGo(i)}
-              disabled={!done || i > maxReachable}
-              aria-current={current ? "step" : undefined}
-              className="flex w-full flex-col items-start gap-1 px-3 py-3 text-left disabled:cursor-default md:px-5 md:py-4"
-            >
-              <span className={`label num flex items-center gap-1.5 ${current ? "" : "text-mute"}`}>
-                {done ? <Check className="size-3 text-ok" aria-hidden /> : null}
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className={`hidden text-[13px] md:block ${!current && !done ? "text-mute" : ""}`}>{s}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ol>
+    <div className="px-5 pt-5 md:px-10 md:pt-7">
+      <div className="h-1.5 overflow-hidden rounded-full bg-paper-2" aria-hidden>
+        <div className="h-full rounded-full bg-gradient-to-r from-sun to-accent transition-[width] duration-500 ease-[var(--ease-out)]" style={{ width: `${Math.max(pct, 6)}%` }} />
+      </div>
+      <ol className="no-scrollbar -mx-1 mt-4 flex gap-1 overflow-x-auto px-1">
+        {STEPS.map((s, i) => {
+          const done = i < step;
+          const current = i === step;
+          return (
+            <li key={s} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => onGo(i)}
+                disabled={!done || i > maxReachable}
+                aria-current={current ? "step" : undefined}
+                className={`flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-[13px] transition-colors disabled:cursor-default ${
+                  current ? "bg-ink text-paper" : done ? "text-ink hover:bg-paper-2" : "text-mute"
+                }`}
+              >
+                <span
+                  className={`num grid size-6 place-items-center rounded-full text-[11px] font-medium ${
+                    current ? "bg-sun text-ink" : done ? "bg-sea/15 text-sea" : "bg-paper-2"
+                  }`}
+                >
+                  {done ? <Check className="size-3.5" aria-hidden /> : i + 1}
+                </span>
+                <span className={current ? "" : "max-md:sr-only"}>{s}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
 function StepBlock({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="font-display text-[40px] leading-none md:text-[52px]">{title}</h2>
+      <h2 className="font-display text-[38px] leading-[1.02] md:text-[50px]">{title}</h2>
       {hint ? <p className="mt-3 mb-8 text-[15px] text-ink-2">{hint}</p> : <div className="mb-8" />}
       {children}
     </div>
@@ -434,8 +445,8 @@ function StepBlock({ title, hint, children }: { title: string; hint?: string; ch
 
 function Radio({ on }: { on: boolean }) {
   return (
-    <span aria-hidden className={`mt-1 grid size-5 shrink-0 place-items-center border ${on ? "border-current" : "border-line"}`}>
-      {on ? <span className="size-2.5 bg-current" /> : null}
+    <span aria-hidden className={`mt-1 grid size-5 shrink-0 place-items-center rounded-full border transition-colors ${on ? "border-current" : "border-ink/20"}`}>
+      {on ? <span className="size-2.5 rounded-full bg-current" /> : null}
     </span>
   );
 }
@@ -443,7 +454,7 @@ function Radio({ on }: { on: boolean }) {
 function Field({ label, error, id, className = "", children }: { label: string; error?: string; id: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="label mb-2 block text-mute">
+      <label htmlFor={id} className="mb-2 block text-[13px] font-medium text-ink-2">
         {label}
       </label>
       {children}
@@ -467,20 +478,20 @@ function Summary({ draft, booking, resolvedDentistId }: { draft: BookingDraft; b
     ["Dentista", dentistName],
     ["Sede", location?.name ?? null],
     ["Fecha", draft.date ? formatLongDate(draft.date) : null],
-    ["Hora", draft.time],
+    ["Hora", draft.time ? formatTime(draft.time) : null],
     ["Duración", service ? `${service.durationMin} min` : null],
   ];
 
   return (
-    <div className="border-b border-line">
-      <div className="flex items-center justify-between border-b border-line px-5 py-4 md:px-6">
-        <p className="label">Resumen</p>
-        <p className="label num text-mute">{booking ? "Confirmada" : "Borrador"}</p>
+    <div className="card overflow-hidden">
+      <div className="flex items-center justify-between px-5 pt-5 pb-3 md:px-6">
+        <p className="text-[15px] font-medium">Tu cita</p>
+        <p className={`pill ${booking ? "bg-sea/10 text-sea" : ""}`}>{booking ? "Confirmada" : "Borrador"}</p>
       </div>
 
       {booking ? (
-        <div className="border-b border-line bg-ink px-5 py-5 text-paper md:px-6">
-          <p className="label opacity-70">Código de cita</p>
+        <div className="mx-3 mb-2 rounded-2xl bg-ink px-4 py-4 text-paper">
+          <p className="text-[12px] text-paper/70">Código de cita</p>
           <div className="mt-2 flex items-center justify-between gap-3">
             <p className="num text-[28px] font-medium tracking-[0.04em]">{booking.code}</p>
             <button
@@ -490,7 +501,7 @@ function Summary({ draft, booking, resolvedDentistId }: { draft: BookingDraft; b
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1600);
               }}
-              className="grid size-10 place-items-center border border-paper/40"
+              className="grid size-10 place-items-center rounded-full bg-paper/10 transition-colors hover:bg-paper/20"
               aria-label="Copiar código"
             >
               {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
@@ -501,7 +512,7 @@ function Summary({ draft, booking, resolvedDentistId }: { draft: BookingDraft; b
 
       <dl className="num">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-4 border-b border-line px-5 py-3 text-[14px] md:px-6">
+          <div key={k} className="mx-5 flex items-baseline justify-between gap-4 border-b border-line/70 py-2.5 text-[14px] md:mx-6">
             <dt className="text-mute">{k}</dt>
             <dd className={`text-right first-letter:uppercase ${v ? "" : "text-mute"}`}>{v ?? "—"}</dd>
           </div>
@@ -511,22 +522,22 @@ function Summary({ draft, booking, resolvedDentistId }: { draft: BookingDraft; b
           <dd className="text-[26px] font-medium tracking-[-0.02em]">{service ? formatPrice(service.priceFrom) : "—"}</dd>
         </div>
       </dl>
-      {service?.monthlyFrom ? <p className="num px-5 pb-4 text-[13px] text-mute md:px-6">o {service.monthlyFrom} €/mes · {service.financingNote}</p> : null}
+      {service?.monthlyFrom ? <p className="num px-5 pb-4 text-[13px] text-mute md:px-6">o ${service.monthlyFrom}/mes · {service.financingNote}</p> : null}
 
       {booking ? (
-        <div className="grid gap-px border-t border-line bg-line">
-          <a href={googleCalendarUrl(booking)} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-paper px-5 py-3.5 text-[14px] hover:bg-paper-2 md:px-6">
+        <div className="grid gap-1 p-3">
+          <a href={googleCalendarUrl(booking)} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] transition-colors hover:bg-paper-2">
             <CalendarPlus className="size-4" strokeWidth={1.5} aria-hidden /> Añadir a Google Calendar
           </a>
-          <a href={icsDataUrl(booking)} download={`cita-${booking.code}.ics`} className="flex items-center gap-3 bg-paper px-5 py-3.5 text-[14px] hover:bg-paper-2 md:px-6">
+          <a href={icsDataUrl(booking)} download={`cita-${booking.code}.ics`} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] transition-colors hover:bg-paper-2">
             <Download className="size-4" strokeWidth={1.5} aria-hidden /> Descargar .ics (Apple, Outlook)
           </a>
-          <a href={whatsappUrl(booking)} target="_blank" rel="noreferrer" className="flex items-center gap-3 bg-paper px-5 py-3.5 text-[14px] hover:bg-paper-2 md:px-6">
+          <a href={whatsappUrl(booking)} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] transition-colors hover:bg-paper-2">
             <MessageCircle className="size-4" strokeWidth={1.5} aria-hidden /> Confirmar por WhatsApp
           </a>
         </div>
       ) : (
-        <p className="border-t border-line px-5 py-4 text-[13px] leading-relaxed text-mute md:px-6">
+        <p className="mx-3 mb-3 rounded-2xl bg-paper-2/70 px-4 py-3 text-[13px] leading-relaxed text-ink-2">
           Cancelación gratuita hasta 24 h antes. El precio final se confirma tras la valoración.
         </p>
       )}
@@ -560,25 +571,25 @@ function MyBookings({ currentCode }: { currentCode?: string }) {
   if (!list.length) return null;
 
   return (
-    <section aria-labelledby="mis-citas" className="border-b border-line">
-      <div className="flex items-center justify-between border-b border-line px-5 py-4 md:px-6">
-        <h2 id="mis-citas" className="label">
+    <section aria-labelledby="mis-citas" className="card overflow-hidden">
+      <div className="flex items-center justify-between px-5 pt-5 pb-2 md:px-6">
+        <h2 id="mis-citas" className="text-[15px] font-medium">
           Mis citas en este dispositivo
         </h2>
-        <span className="label num text-mute">{list.length}</span>
+        <span className="pill num">{list.length}</span>
       </div>
       <ul>
         {list.slice(0, 5).map((b) => {
           const s = getService(b.serviceId);
           const cancelled = b.status === "cancelada";
           return (
-            <li key={b.code} className={`border-b border-line px-5 py-3 last:border-b-0 md:px-6 ${b.code === currentCode ? "bg-paper-2" : ""}`}>
+            <li key={b.code} className={`mx-2 mb-1 rounded-2xl px-3 py-3 md:px-4 ${b.code === currentCode ? "bg-sun/20" : ""}`}>
               <div className="flex items-baseline justify-between gap-3">
                 <span className={`num text-[14px] font-medium ${cancelled ? "text-mute line-through" : ""}`}>{b.code}</span>
                 <span className={`label ${cancelled ? "text-warn" : "text-ok"}`}>{b.status}</span>
               </div>
               <p className="num mt-0.5 text-[13px] text-ink-2 first-letter:uppercase">
-                {s?.name} · {formatLongDate(b.date)} · {b.time}
+                {s?.name} · {formatLongDate(b.date)} · {formatTime(b.time)}
               </p>
               <div className="mt-2 flex gap-3 text-[12px]">
                 {!cancelled ? (

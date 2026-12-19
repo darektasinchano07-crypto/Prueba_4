@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
 /*
- * Tokens de diseño. Para cambiar la identidad, edita solo este bloque:
- * paper = fondo alabastro, ink = carbón, line = divisorias de 1px,
- * accent = el único color de acento (estados activos, pins, foco).
+ * Tokens de diseño (v2 · LA). Para cambiar la identidad, edita solo este bloque.
+ * paper/sand = fondos cálidos, ink = carbón suave (no negro puro),
+ * accent = atardecer (CTA y estados activos), sun = brillo solar sutil,
+ * sea = verde pacífico para señales clínicas de confianza.
  */
 @theme {
-  --color-paper: #f1efea;
-  --color-paper-2: #e8e5de;
-  --color-card: #f8f7f3;
-  --color-ink: #141413;
-  --color-ink-2: #3b3a37;
-  --color-mute: #6f6c65;
-  --color-line: #cdc8bd;
-  --color-accent: #2a45ff;
+  --color-paper: #faf6f0;
+  --color-paper-2: #f2e9dd;
+  --color-card: #fffdf9;
+  --color-ink: #24211d;
+  --color-ink-2: #4b463f;
+  --color-mute: #857c71;
+  --color-line: #e7ddd0;
+  --color-accent: #df6a43;
+  --color-accent-deep: #c0532f;
   --color-accent-ink: #ffffff;
-  --color-ok: #1c7a4a;
-  --color-warn: #b4471c;
+  --color-sun: #f5c15f;
+  --color-sea: #2f6e6a;
+  --color-ok: #2f7d55;
+  --color-warn: #c2502a;
 
   --font-display: var(--font-instrument), "Times New Roman", serif;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 1.75rem;
+  --radius-panel: 2.5rem;
+
+  --shadow-soft: 0 1px 2px rgb(60 40 20 / 0.04), 0 8px 24px -12px rgb(60 40 20 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(60 40 20 / 0.05), 0 22px 40px -18px rgb(60 40 20 / 0.28);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -29,7 +39,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 72px;
+    scroll-padding-top: 96px;
     -webkit-text-size-adjust: 100%;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -44,14 +54,16 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
   ::selection {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-sun);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
+    border-radius: 0.6rem;
   }
   button {
     cursor: pointer;
@@ -59,37 +71,88 @@
 }
 
 @layer components {
-  /* Contenedor de rejilla: bordes laterales de 1px en todo el sitio */
+  /* Contenedor: ya sin bordes laterales; el orden lo da el espacio, no la línea */
   .frame {
     width: 100%;
-    max-width: 1440px;
+    max-width: 1320px;
     margin-inline: auto;
-    border-inline: 1px solid var(--color-line);
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .frame {
+      padding-inline: 2rem;
+    }
+  }
+  /* Etiqueta de sección: conserva la numeración de la v1, en tono amable */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.85rem 0.4rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+  .eyebrow b {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--color-accent-deep);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-sun);
+    box-shadow: 0 0 0 3px rgb(245 193 95 / 0.25);
   }
   .label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--color-mute);
   }
   .num {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
+  }
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+  .lift {
+    transition:
+      transform 260ms var(--ease-out),
+      box-shadow 260ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lift:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lift);
+    }
   }
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    height: 44px;
-    padding-inline: 1.1rem;
-    font-size: 14px;
+    height: 48px;
+    padding-inline: 1.35rem;
+    border-radius: 999px;
+    font-size: 15px;
     font-weight: 500;
-    border: 1px solid var(--color-ink);
+    border: 1px solid transparent;
     transition:
-      background-color 160ms var(--ease-out),
-      color 160ms var(--ease-out),
-      transform 120ms var(--ease-out);
+      background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out),
+      transform 140ms var(--ease-out);
     user-select: none;
   }
   .btn:active {
@@ -99,41 +162,76 @@
     background: var(--color-ink);
     color: var(--color-paper);
   }
+  .btn-sun {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
   .btn-ghost {
-    background: transparent;
+    background: var(--color-card);
     color: var(--color-ink);
+    border-color: var(--color-line);
   }
   @media (hover: hover) and (pointer: fine) {
     .btn-primary:hover {
       background: var(--color-accent);
-      border-color: var(--color-accent);
+    }
+    .btn-sun:hover {
+      background: var(--color-accent-deep);
     }
     .btn-ghost:hover {
-      background: var(--color-ink);
-      color: var(--color-paper);
+      border-color: var(--color-ink);
     }
     .btn .arrow {
-      transition: transform 200ms var(--ease-out);
+      transition: transform 220ms var(--ease-out);
     }
-    .btn:hover .arrow {
+    .btn:hover .arrow,
+    .group:hover .arrow {
       transform: translateX(3px);
     }
   }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--color-paper-2);
+    color: var(--color-ink-2);
+  }
   .field {
     width: 100%;
-    height: 48px;
-    padding-inline: 0.9rem;
+    height: 52px;
+    padding-inline: 1rem;
     background: var(--color-card);
     border: 1px solid var(--color-line);
+    border-radius: 1rem;
     font-size: 16px; /* evita el zoom de iOS */
-    transition: border-color 160ms var(--ease-out);
+    transition:
+      border-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
   }
   .field:focus {
     outline: none;
     border-color: var(--color-ink);
+    box-shadow: 0 0 0 4px rgb(245 193 95 / 0.35);
   }
   .field[aria-invalid="true"] {
     border-color: var(--color-warn);
+  }
+  /* Subrayado solar para la palabra clave de un titular */
+  .sunmark {
+    background: linear-gradient(transparent 62%, rgb(245 193 95 / 0.55) 62%, rgb(245 193 95 / 0.55) 92%, transparent 92%);
+    padding-inline: 0.06em;
+  }
+  /* Brillo cálido de fondo, muy sutil */
+  .glow {
+    pointer-events: none;
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(60px);
+    background: radial-gradient(circle, rgb(245 193 95 / 0.55), rgb(223 106 67 / 0.18) 55%, transparent 70%);
   }
 }
 
@@ -147,6 +245,33 @@
 }
 .compare .handle {
   left: var(--cut);
+}
+.compare .knob {
+  transition: scale 180ms var(--ease-out);
+}
+.compare[data-dragging="true"] .knob {
+  scale: 1.12;
+}
+
+/* Aparición al hacer scroll (solo con JS y sin reduced-motion) */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.js [data-reveal][data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @keyframes rise {
@@ -162,8 +287,28 @@
 .rise {
   animation: rise 420ms var(--ease-out) both;
 }
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .rise {
+  .rise,
+  .float {
     animation: none;
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

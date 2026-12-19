@@ -1,64 +1,86 @@
 "use client";
 
+import Image from "next/image";
 import { useId, useState } from "react";
-import { Plus } from "lucide-react";
-import { clinic, faqs } from "@/data/clinic";
+import { MessageCircle, Phone, Plus } from "lucide-react";
+import { clinic, dentists, faqs } from "@/data/clinic";
 import { SectionHead } from "./SectionHead";
+import { Reveal } from "./Reveal";
+
+const tel = (p: string) => `tel:+1${p.replace(/\D/g, "")}`;
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className="frame border-t border-line">
-      <SectionHead
-        id="faq-title"
-        index="06"
-        label="Preguntas"
-        title="Respuestas cortas."
-        aside={
-          <>
-            ¿No está tu duda? Llama al <a className="num underline underline-offset-4" href={`tel:${clinic.mainPhone.replace(/\s/g, "")}`}>{clinic.mainPhone}</a> o usa el asistente.
-          </>
-        }
-      />
-      <ul>
-        {faqs.map((f, i) => {
-          const isOpen = open === i;
-          const btn = `${base}-b${i}`;
-          const panel = `${base}-p${i}`;
-          return (
-            <li key={f.q} className="border-b border-line last:border-b-0">
-              <h3>
-                <button
-                  id={btn}
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={panel}
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  className="grid w-full grid-cols-[48px_1fr_24px] items-center gap-2 px-5 py-5 text-left md:grid-cols-[calc(25%-8px)_1fr_24px] md:px-6"
-                >
-                  <span className="label num text-mute">Q.{String(i + 1).padStart(2, "0")}</span>
-                  <span className="text-[18px] font-medium md:text-[20px]">{f.q}</span>
-                  <Plus className={`size-5 transition-transform duration-200 ease-[var(--ease-out)] ${isOpen ? "rotate-45" : ""}`} aria-hidden />
+    <section id="faq" aria-labelledby="faq-title" className="py-20 md:py-28">
+      <div className="frame grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28">
+            <SectionHead id="faq-title" index="06" label="Preguntas" title="Respuestas cortas, sin letra pequeña." layout="stack" />
+            <Reveal delay={100} className="card mt-10 p-6 md:p-7">
+              <div className="flex -space-x-2">
+                {dentists.slice(2, 5).map((d) => (
+                  <span key={d.id} className="relative size-10 overflow-hidden rounded-full border-2 border-card bg-paper-2">
+                    <Image src={d.image} alt="" fill sizes="40px" className="object-cover object-top" />
+                  </span>
+                ))}
+              </div>
+              <p className="mt-4 text-[17px] font-medium">¿Tu duda no está aquí?</p>
+              <p className="mt-1 text-[15px] text-ink-2">Recepción responde de lunes a sábado. {clinic.languages}.</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <a href={tel(clinic.mainPhone)} className="btn btn-ghost num h-11">
+                  <Phone className="size-4" strokeWidth={1.6} aria-hidden /> {clinic.mainPhone}
+                </a>
+                <button type="button" onClick={() => window.dispatchEvent(new Event("alvea:assistant"))} className="btn btn-primary h-11">
+                  <MessageCircle className="size-4" aria-hidden /> Preguntar al asistente
                 </button>
-              </h3>
-              <div
-                id={panel}
-                role="region"
-                aria-labelledby={btn}
-                className={`grid transition-[grid-template-rows] duration-250 ease-[var(--ease-out)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-              >
-                <div className="overflow-hidden" inert={!isOpen}>
-                  <div className="px-5 pb-6 pl-[calc(48px+1.75rem)] md:pl-[calc(25%+1rem)]">
-                    <p className="max-w-[62ch] text-[16px] leading-relaxed text-ink-2">{f.a}</p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+
+        <ul className="flex flex-col gap-3 lg:col-span-7 lg:pt-24">
+          {faqs.map((f, i) => {
+            const isOpen = open === i;
+            const btn = `${base}-b${i}`;
+            const panel = `${base}-p${i}`;
+            return (
+              <Reveal as="li" key={f.q} delay={i * 50}>
+                <div className={`rounded-[1.4rem] border transition-colors duration-300 ${isOpen ? "border-line bg-card shadow-[var(--shadow-soft)]" : "border-transparent bg-paper-2/70 hover:bg-paper-2"}`}>
+                  <h3>
+                    <button
+                      id={btn}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panel}
+                      onClick={() => setOpen(isOpen ? null : i)}
+                      className="flex w-full items-center gap-4 px-5 py-5 text-left md:px-7"
+                    >
+                      <span className="num text-[13px] text-accent-deep">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="flex-1 text-[18px] font-medium md:text-[19px]">{f.q}</span>
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-full transition-[background-color,rotate] duration-300 ease-[var(--ease-out)] ${isOpen ? "rotate-45 bg-ink text-paper" : "bg-card"}`}>
+                        <Plus className="size-4" aria-hidden />
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    id={panel}
+                    role="region"
+                    aria-labelledby={btn}
+                    className={`grid transition-[grid-template-rows] duration-300 ease-[var(--ease-out)] ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                  >
+                    <div className="overflow-hidden" inert={!isOpen}>
+                      <p className="max-w-[60ch] px-5 pb-6 pl-[3.4rem] text-[16px] leading-relaxed text-ink-2 md:px-7 md:pl-[4.1rem]">{f.a}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+              </Reveal>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

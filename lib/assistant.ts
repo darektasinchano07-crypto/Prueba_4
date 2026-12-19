@@ -18,7 +18,7 @@ export const quickChips = [
 
 export type ChipId = (typeof quickChips)[number]["id"];
 
-const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
+const tel = (p: string) => `tel:+1${p.replace(/\D/g, "")}`;
 
 export function replyForChip(id: ChipId): AssistantReply {
   switch (id) {
@@ -26,7 +26,7 @@ export function replyForChip(id: ChipId): AssistantReply {
       return {
         text:
           "Precios orientativos (desde):\n" +
-          services.map((s) => `· ${s.name}: ${formatPrice(s.priceFrom)}${s.monthlyFrom ? ` (o ${s.monthlyFrom} €/mes)` : ""}`).join("\n") +
+          services.map((s) => `· ${s.name}: ${formatPrice(s.priceFrom)}${s.monthlyFrom ? ` (o $${s.monthlyFrom}/mes)` : ""}`).join("\n") +
           "\nEl presupuesto final se cierra por escrito en la primera visita.",
         actions: [{ label: "Ver tabla de precios", href: "/#precios" }],
       };
@@ -52,12 +52,12 @@ export function replyForChip(id: ChipId): AssistantReply {
       };
     case "financiacion":
       return {
-        text: "Financiamos de 6 a 24 meses sin intereses (desde 300 €) y hasta 36 meses en ortodoncia e implantes. La aprobación tarda unos 5 minutos en recepción.",
+        text: "Planes con CareCredit o Cherry: 6, 12 o 24 meses al 0 % (desde $300) y hasta 36 meses al 9.9 % APR en ortodoncia e implantes. También aceptamos HSA/FSA y la mayoría de seguros PPO. La aprobación tarda unos 5 minutos.",
         actions: [{ label: "Ver métodos de pago", href: "/#precios" }],
       };
     case "urgencia":
       return {
-        text: `Si tienes dolor intenso, hinchazón o un golpe, llama ahora al ${clinic.emergencyPhone}: te damos cita el mismo día. Si hay fiebre alta, dificultad para tragar o respirar, acude a urgencias hospitalarias o llama al 112.`,
+        text: `Si tienes dolor intenso, hinchazón o un golpe, llama ahora al ${clinic.emergencyPhone}: te damos cita el mismo día. Si hay fiebre alta, dificultad para tragar o respirar, acude a la sala de emergencias más cercana o llama al 911.`,
         actions: [
           { label: `Llamar ${clinic.emergencyPhone}`, href: tel(clinic.emergencyPhone) },
           { label: "Reservar urgencia", href: "/reservar?servicio=urgencias" },
@@ -77,16 +77,17 @@ export function replyForText(input: string): AssistantReply {
   const service = services.find((s) => has(normalize(s.name), normalize(s.id), ...(s.id === "ortodoncia" ? ["invisalign", "alineador", "brackets"] : [])));
   if (service && has("precio", "cuesta", "cuanto", "vale", "coste")) {
     return {
-      text: `${service.name}: desde ${formatPrice(service.priceFrom)}${service.monthlyFrom ? `, o ${service.monthlyFrom} €/mes financiado` : ""}. Duración aproximada ${service.durationMin} min. ${service.financingNote}.`,
+      text: `${service.name}: desde ${formatPrice(service.priceFrom)}${service.monthlyFrom ? `, o $${service.monthlyFrom}/mes financiado` : ""}. Duración aproximada ${service.durationMin} min. ${service.financingNote}.`,
       actions: [{ label: `Reservar ${service.name.toLowerCase()}`, href: `/reservar?servicio=${service.id}` }],
     };
   }
   if (has("precio", "cuesta", "cuanto", "tarifa", "coste")) return replyForChip("precios");
-  if (has("financ", "plazo", "cuota", "mensual", "pagar", "pago", "bizum", "tarjeta")) return replyForChip("financiacion");
+  if (has("financ", "plazo", "cuota", "mensual", "pagar", "pago", "tarjeta", "carecredit", "cherry", "hsa", "fsa")) return replyForChip("financiacion");
   if (has("horario", "hora", "abr", "cierr", "sabado")) return replyForChip("horarios");
-  if (has("donde", "sede", "direccion", "metro", "llegar", "chamberi", "salamanca", "chamartin")) return replyForChip("sedes");
+  if (has("donde", "sede", "direccion", "metro", "llegar", "parking", "aparcar", "silver", "santa monica", "hollywood", "weho")) return replyForChip("sedes");
   if (has("cita", "reserv", "agend", "turno", "hueco")) return replyForChip("agendar");
-  if (has("seguro", "mutua", "adeslas", "sanitas", "dkv", "asisa", "mapfre")) return { text: faqs[5].a };
+  if (has("sin seguro", "no tengo seguro")) return { text: faqs[5].a };
+  if (has("seguro", "insurance", "ppo", "delta", "cigna", "aetna", "metlife")) return { text: faqs[4].a };
   if (has("primera", "visita", "revision")) return { text: faqs[2].a, actions: [{ label: "Reservar primera visita", href: "/reservar?servicio=primera-visita" }] };
   if (service) {
     return { text: `${service.name}: ${service.description}`, actions: [{ label: "Reservar", href: `/reservar?servicio=${service.id}` }] };

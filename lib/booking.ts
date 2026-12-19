@@ -12,6 +12,7 @@ import {
   getDentist,
   getLocation,
   getService,
+  formatTime,
   type Dentist,
   type Location,
   type Weekday,
@@ -64,7 +65,7 @@ export function fromISODate(iso: string) {
 }
 
 export function formatLongDate(iso: string) {
-  return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long" }).format(fromISODate(iso));
+  return new Intl.DateTimeFormat("es-US", { weekday: "long", day: "numeric", month: "long" }).format(fromISODate(iso));
 }
 
 /** Próximos `count` días a partir de mañana. */
@@ -162,7 +163,7 @@ export function validatePatient(p: BookingDraft["patient"]) {
   const errors: Partial<Record<keyof BookingDraft["patient"], string>> = {};
   if (p.name.trim().length < 3) errors.name = "Escribe tu nombre y apellido.";
   const digits = p.phone.replace(/[^\d]/g, "");
-  if (digits.length < 9 || digits.length > 13) errors.phone = "Teléfono de 9 cifras (con o sin prefijo).";
+  if (digits.length < 10 || digits.length > 13) errors.phone = "Teléfono de 10 cifras, p. ej. (323) 555-0148.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.email.trim())) errors.email = "Revisa el formato del email.";
   return errors;
 }
@@ -252,7 +253,7 @@ function describe(b: Booking) {
   const location = getLocation(b.locationId);
   return {
     title: `${service?.name ?? "Cita"} · ${clinic.name}`,
-    details: `Código ${b.code}. ${dentist?.name ?? ""}. Llega 10 minutos antes. Para cambios: ${location?.phone ?? clinic.mainPhone}.`,
+    details: `Código ${b.code}. ${dentist?.name ?? ""}. Llega 10 minutos antes y trae tu tarjeta del seguro. Para cambios: ${location?.phone ?? clinic.mainPhone}.`,
     where: location ? `${location.name}, ${location.address}, ${location.postalCode}` : clinic.city,
   };
 }
@@ -266,7 +267,7 @@ export function googleCalendarUrl(b: Booking) {
     dates: `${stamp(start)}/${stamp(end)}`,
     details: d.details,
     location: d.where,
-    ctz: "Europe/Madrid",
+    ctz: clinic.timeZone,
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -282,8 +283,8 @@ export function icsDataUrl(b: Booking) {
     "BEGIN:VEVENT",
     `UID:${b.code}@alvea.dental`,
     `DTSTAMP:${stamp(new Date())}`,
-    `DTSTART;TZID=Europe/Madrid:${stamp(start)}`,
-    `DTEND;TZID=Europe/Madrid:${stamp(end)}`,
+    `DTSTART;TZID=${clinic.timeZone}:${stamp(start)}`,
+    `DTEND;TZID=${clinic.timeZone}:${stamp(end)}`,
     `SUMMARY:${esc(d.title)}`,
     `DESCRIPTION:${esc(d.details)}`,
     `LOCATION:${esc(d.where)}`,
@@ -301,6 +302,6 @@ export function icsDataUrl(b: Booking) {
 export function whatsappUrl(b: Booking) {
   const location = getLocation(b.locationId);
   const service = getService(b.serviceId);
-  const text = `Hola, tengo la cita ${b.code} (${service?.name}) el ${formatLongDate(b.date)} a las ${b.time} en ${location?.name}. Quería confirmarla.`;
+  const text = `Hola, tengo la cita ${b.code} (${service?.name}) el ${formatLongDate(b.date)} a las ${formatTime(b.time)} en ${location?.name}. Quería confirmarla.`;
   return `https://wa.me/${location?.whatsapp ?? clinic.mainWhatsapp}?text=${encodeURIComponent(text)}`;
 }

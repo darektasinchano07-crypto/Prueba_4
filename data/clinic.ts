@@ -1,7 +1,10 @@
 /**
- * Datos mock de la clínica. Todo el contenido de la web sale de aquí:
- * cambia textos, precios, horarios o sedes en este archivo y la web,
- * la reserva y el asistente se actualizan solos.
+ * Datos mock de la clínica (v2 · Los Ángeles). Todo el contenido de la web
+ * sale de aquí: cambia textos, precios, horarios o sedes en este archivo y
+ * la web, la reserva y el asistente se actualizan solos.
+ *
+ * Los testimonios y la galería son de EJEMPLO: sustitúyelos por reseñas
+ * verificadas y fotos de pacientes con consentimiento antes de publicar.
  */
 
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = domingo
@@ -33,6 +36,8 @@ export type Dentist = {
   locationIds: string[];
   /** Días de la semana que pasa consulta. */
   days: Weekday[];
+  /** Una frase propia: humaniza la ficha. */
+  quote: string;
 };
 
 export type OpeningHours = Partial<Record<Weekday, [open: string, close: string]>>;
@@ -47,6 +52,7 @@ export type Location = {
   whatsapp: string; // formato internacional sin "+"
   email: string;
   transit: string;
+  parking: string;
   hours: OpeningHours;
   /** Posición del pin en el mapa ilustrado (porcentaje 0–100). */
   map: { x: number; y: number };
@@ -55,61 +61,77 @@ export type Location = {
 
 export const clinic = {
   name: "Alvea",
-  legalName: "Alvea Clínica Dental S.L.",
-  tagline: "Odontología precisa, explicada con claridad.",
-  city: "Madrid",
+  legalName: "Alvea Dental Group, PC",
+  tagline: "Odontología precisa, con calidez de barrio.",
+  city: "Los Ángeles",
   founded: 2009,
-  mainPhone: "+34 910 482 316",
-  mainWhatsapp: "34610482316",
+  mainPhone: "(323) 555-0148",
+  mainWhatsapp: "13235550148",
   email: "hola@alvea.dental",
-  emergencyPhone: "+34 610 482 316",
-  registry: "Centro sanitario autorizado CS-14872 · Comunidad de Madrid",
+  emergencyPhone: "(323) 555-0199",
+  emergencyPublic: "911",
+  languages: "Atendemos en español e inglés",
+  registry: "Proyecto de demostración · datos ficticios",
+  timeZone: "America/Los_Angeles",
 } as const;
 
 export const kpis = [
-  { value: "16", unit: "años", label: "de práctica clínica en Madrid" },
-  { value: "4,9", unit: "/5", label: "valoración media · 1.240 reseñas" },
-  { value: "38.000", unit: "+", label: "pacientes atendidos" },
-  { value: "24", unit: "h", label: "para urgencias con cita" },
+  { value: "16", unit: "años", label: "cuidando sonrisas en LA" },
+  { value: "4.9", unit: "/5", label: "valoración media (ejemplo)" },
+  { value: "38,000", unit: "+", label: "pacientes atendidos" },
+  { value: "ES·EN", unit: "", label: "atención bilingüe" },
 ] as const;
+
+export const story = {
+  title: "Empezamos con dos sillones en Sunset Boulevard.",
+  body: [
+    "En 2009 la Dra. Lucía Moreno abrió Alvea en un local pequeño de Silver Lake con una idea sencilla: explicar cada tratamiento como se lo explicaría a su propia familia, en el idioma en que cada paciente se sienta cómodo.",
+    "Hoy somos tres clínicas y cinco especialistas, pero seguimos trabajando igual: presupuesto por escrito antes de empezar, sin prisas en el sillón y con tiempo para tus preguntas.",
+  ],
+  signature: "Dra. Lucía Moreno, fundadora",
+  image: "/img/la-skyline.jpg",
+  milestones: [
+    { year: "2009", text: "Abrimos en Silver Lake" },
+    { year: "2015", text: "Llegamos a Santa Monica" },
+    { year: "2021", text: "Nueva sede en West Hollywood" },
+    { year: "2025", text: "Escáner 3D en las tres sedes" },
+  ],
+} as const;
 
 export const services: Service[] = [
   {
     id: "primera-visita",
     name: "Primera visita",
     short: "Diagnóstico completo",
-    description:
-      "Exploración, radiografía panorámica digital, plan por escrito y presupuesto cerrado.",
+    description: "Exploración, radiografía panorámica digital, plan por escrito y presupuesto cerrado.",
     image: "/img/hero-clinic.jpg",
     durationMin: 45,
     priceFrom: 0,
     monthlyFrom: null,
-    financingNote: "Gratuita al iniciar tratamiento",
+    financingNote: "Gratis si inicias tratamiento · $95 sin tratamiento",
     tag: "General",
   },
   {
     id: "higiene",
-    name: "Higiene y revisión",
-    short: "Limpieza profesional",
-    description:
-      "Tartrectomía con ultrasonidos, pulido, revisión de encías y consejo de cepillado.",
+    name: "Limpieza y revisión",
+    short: "Higiene profesional",
+    description: "Limpieza con ultrasonidos, pulido, revisión de encías y consejos de cepillado.",
     image: "/img/service-general.jpg",
-    durationMin: 40,
-    priceFrom: 60,
+    durationMin: 50,
+    priceFrom: 145,
     monthlyFrom: null,
-    financingNote: "Incluida en el plan anual Alvea+",
+    financingNote: "Cubierta al 100 % por la mayoría de seguros PPO",
     tag: "Prevención",
   },
   {
     id: "blanqueamiento",
     name: "Blanqueamiento",
     short: "Estética dental",
-    description:
-      "Blanqueamiento combinado en clínica y en casa, con férulas a medida y control de sensibilidad.",
+    description: "Blanqueamiento combinado en clínica y en casa, con férulas a medida y control de sensibilidad.",
     image: "/img/service-cosmetic.jpg",
     durationMin: 60,
-    priceFrom: 290,
-    monthlyFrom: 25,
+    priceFrom: 395,
+    monthlyFrom: 33,
     financingNote: "12 meses sin intereses",
     tag: "Estética",
   },
@@ -117,12 +139,11 @@ export const services: Service[] = [
     id: "implantes",
     name: "Implantes",
     short: "Cirugía guiada",
-    description:
-      "Implante de titanio con planificación 3D y corona definitiva. Garantía de 10 años.",
+    description: "Implante de titanio con planificación 3D y corona definitiva. Garantía de 10 años.",
     image: "/img/service-implants.jpg",
     durationMin: 90,
-    priceFrom: 950,
-    monthlyFrom: 42,
+    priceFrom: 3200,
+    monthlyFrom: 134,
     financingNote: "Hasta 24 meses sin intereses",
     tag: "Cirugía",
   },
@@ -130,24 +151,22 @@ export const services: Service[] = [
     id: "ortodoncia",
     name: "Ortodoncia invisible",
     short: "Alineadores transparentes",
-    description:
-      "Escaneo intraoral, simulación del resultado y alineadores con revisiones incluidas.",
+    description: "Escaneo intraoral, simulación del resultado y alineadores con revisiones incluidas.",
     image: "/img/service-ortho.jpg",
     durationMin: 60,
-    priceFrom: 2400,
-    monthlyFrom: 89,
-    financingNote: "Hasta 36 meses · TIN 0 %",
+    priceFrom: 4500,
+    monthlyFrom: 188,
+    financingNote: "Hasta 36 meses · 9.9 % APR",
     tag: "Ortodoncia",
   },
   {
     id: "urgencias",
     name: "Urgencias",
     short: "Dolor, golpe o rotura",
-    description:
-      "Atención el mismo día para dolor agudo, infecciones, fracturas o pérdida de empastes.",
+    description: "Atención el mismo día para dolor agudo, infecciones, fracturas o pérdida de empastes.",
     image: "/img/service-emergency.jpg",
     durationMin: 30,
-    priceFrom: 45,
+    priceFrom: 125,
     monthlyFrom: null,
     financingNote: "Se descuenta del tratamiento",
     tag: "Urgencia",
@@ -157,176 +176,184 @@ export const services: Service[] = [
 export const dentists: Dentist[] = [
   {
     id: "lucia-moreno",
-    name: "Dra. Lucía Moreno",
-    role: "Directora médica",
+    name: "Dra. Lucía Moreno, DDS",
+    role: "Fundadora · Directora clínica",
     specialty: "Implantología y cirugía oral",
     years: 18,
-    license: "Col. 28-4471",
+    license: "CA Lic. 54471",
     image: "/img/dr-mora.jpg",
     languages: ["ES", "EN"],
     serviceIds: ["primera-visita", "implantes", "urgencias"],
-    locationIds: ["chamberi", "salamanca"],
+    locationIds: ["silver-lake", "santa-monica"],
     days: [1, 2, 3, 4],
+    quote: "Si entiendes tu tratamiento, lo vives con calma.",
   },
   {
-    id: "javier-anaya",
-    name: "Dr. Javier Anaya",
+    id: "marcus-reyes",
+    name: "Dr. Marcus Reyes, DMD",
     role: "Ortodoncista",
     specialty: "Ortodoncia invisible y funcional",
     years: 12,
-    license: "Col. 28-6120",
+    license: "CA Lic. 61208",
     image: "/img/dr-elyassi.jpg",
-    languages: ["ES", "EN", "FR"],
+    languages: ["EN", "ES"],
     serviceIds: ["primera-visita", "ortodoncia"],
-    locationIds: ["chamberi", "chamartin"],
-    days: [1, 3, 5],
+    locationIds: ["silver-lake", "west-hollywood"],
+    days: [1, 3, 5, 6],
+    quote: "Me gusta enseñarte tu sonrisa final antes de empezar.",
   },
   {
-    id: "irene-sallent",
-    name: "Dra. Irene Sallent",
+    id: "hannah-kim",
+    name: "Dra. Hannah Kim, DDS",
     role: "Odontóloga estética",
     specialty: "Estética dental y carillas",
     years: 9,
-    license: "Col. 28-7318",
+    license: "CA Lic. 73185",
     image: "/img/dr-saadat.jpg",
-    languages: ["ES", "CA", "EN"],
+    languages: ["EN", "KO", "ES"],
     serviceIds: ["primera-visita", "blanqueamiento", "higiene"],
-    locationIds: ["salamanca"],
+    locationIds: ["santa-monica", "west-hollywood"],
     days: [2, 3, 4, 5, 6],
+    quote: "Natural siempre gana a perfecto.",
   },
   {
-    id: "omar-belkadi",
-    name: "Dr. Omar Belkadi",
+    id: "arjun-mehta",
+    name: "Dr. Arjun Mehta, DDS",
     role: "Odontólogo general",
     specialty: "Endodoncia y urgencias",
     years: 7,
-    license: "Col. 28-8054",
+    license: "CA Lic. 80542",
     image: "/img/dr-sewell.jpg",
-    languages: ["ES", "AR", "EN"],
+    languages: ["EN", "HI", "ES"],
     serviceIds: ["primera-visita", "higiene", "urgencias"],
-    locationIds: ["chamberi", "chamartin"],
+    locationIds: ["silver-lake", "west-hollywood"],
     days: [1, 2, 3, 4, 5, 6],
+    quote: "Nadie debería pasar un fin de semana con dolor de muelas.",
   },
   {
-    id: "carmen-vidal",
-    name: "Dra. Carmen Vidal",
+    id: "elena-ruiz",
+    name: "Dra. Elena Ruiz, DDS",
     role: "Periodoncista",
     specialty: "Encías y mantenimiento",
     years: 14,
-    license: "Col. 28-5539",
+    license: "CA Lic. 65539",
     image: "/img/dr-aslemand.jpg",
-    languages: ["ES", "PT"],
+    languages: ["ES", "EN", "PT"],
     serviceIds: ["primera-visita", "higiene", "implantes"],
-    locationIds: ["chamartin", "salamanca"],
+    locationIds: ["santa-monica", "silver-lake"],
     days: [1, 2, 4, 5],
+    quote: "Unas encías sanas son la base de todo lo demás.",
   },
 ];
 
 export const locations: Location[] = [
   {
-    id: "chamberi",
-    name: "Alvea Chamberí",
-    district: "Chamberí",
-    address: "Calle de Santa Engracia 112, 1.º",
-    postalCode: "28003 Madrid",
-    phone: "+34 910 482 316",
-    whatsapp: "34610482316",
-    email: "chamberi@alvea.dental",
-    transit: "Metro Ríos Rosas (L1) · 3 min a pie",
+    id: "silver-lake",
+    name: "Alvea Silver Lake",
+    district: "Silver Lake",
+    address: "3318 Sunset Blvd, Suite 2",
+    postalCode: "Los Angeles, CA 90026",
+    phone: "(323) 555-0148",
+    whatsapp: "13235550148",
+    email: "silverlake@alvea.dental",
+    transit: "Metro Bus 2 y 4 · parada Sunset/Edgecliffe",
+    parking: "Parking validado 2 h en el edificio",
     hours: {
-      1: ["09:00", "20:00"],
-      2: ["09:00", "20:00"],
-      3: ["09:00", "20:00"],
-      4: ["09:00", "20:00"],
-      5: ["09:00", "15:00"],
+      1: ["08:00", "18:00"],
+      2: ["08:00", "18:00"],
+      3: ["08:00", "18:00"],
+      4: ["08:00", "18:00"],
+      5: ["08:00", "18:00"],
+      6: ["09:00", "14:00"],
     },
-    map: { x: 38, y: 34 },
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Calle+de+Santa+Engracia+112+Madrid",
+    map: { x: 80, y: 30 },
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Sunset+Blvd+Silver+Lake+Los+Angeles",
   },
   {
-    id: "salamanca",
-    name: "Alvea Salamanca",
-    district: "Salamanca",
-    address: "Calle de Velázquez 57, bajo",
-    postalCode: "28001 Madrid",
-    phone: "+34 910 482 317",
-    whatsapp: "34610482317",
-    email: "salamanca@alvea.dental",
-    transit: "Metro Velázquez (L4) · 2 min a pie",
+    id: "santa-monica",
+    name: "Alvea Santa Monica",
+    district: "Santa Monica",
+    address: "1450 Wilshire Blvd",
+    postalCode: "Santa Monica, CA 90403",
+    phone: "(310) 555-0162",
+    whatsapp: "13105550162",
+    email: "santamonica@alvea.dental",
+    transit: "Metro E Line · 17th St/SMC, 6 min a pie",
+    parking: "Parking gratuito detrás del edificio",
     hours: {
-      1: ["10:00", "21:00"],
-      2: ["10:00", "21:00"],
-      3: ["10:00", "21:00"],
-      4: ["10:00", "21:00"],
+      1: ["09:00", "19:00"],
+      2: ["09:00", "19:00"],
+      3: ["09:00", "19:00"],
+      4: ["09:00", "19:00"],
+      5: ["09:00", "17:00"],
+    },
+    map: { x: 16, y: 64 },
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Wilshire+Blvd+Santa+Monica",
+  },
+  {
+    id: "west-hollywood",
+    name: "Alvea West Hollywood",
+    district: "West Hollywood",
+    address: "8560 Santa Monica Blvd",
+    postalCode: "West Hollywood, CA 90069",
+    phone: "(310) 555-0177",
+    whatsapp: "13105550177",
+    email: "weho@alvea.dental",
+    transit: "Metro Bus 4 · parada Santa Monica/La Cienega",
+    parking: "Valet gratuito para pacientes",
+    hours: {
+      1: ["10:00", "19:00"],
+      2: ["10:00", "19:00"],
+      3: ["10:00", "19:00"],
+      4: ["10:00", "19:00"],
       5: ["10:00", "19:00"],
-      6: ["10:00", "14:00"],
+      6: ["10:00", "15:00"],
     },
-    map: { x: 64, y: 58 },
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Calle+de+Velazquez+57+Madrid",
-  },
-  {
-    id: "chamartin",
-    name: "Alvea Chamartín",
-    district: "Chamartín",
-    address: "Calle del Príncipe de Vergara 210",
-    postalCode: "28002 Madrid",
-    phone: "+34 910 482 318",
-    whatsapp: "34610482318",
-    email: "chamartin@alvea.dental",
-    transit: "Metro Concha Espina (L9) · 4 min a pie",
-    hours: {
-      1: ["08:30", "19:30"],
-      2: ["08:30", "19:30"],
-      3: ["08:30", "19:30"],
-      4: ["08:30", "19:30"],
-      5: ["08:30", "19:30"],
-      6: ["09:00", "13:00"],
-    },
-    map: { x: 72, y: 22 },
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Calle+Principe+de+Vergara+210+Madrid",
+    map: { x: 52, y: 40 },
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Santa+Monica+Blvd+West+Hollywood",
   },
 ];
 
 export const paymentMethods = [
-  { id: "card", name: "Tarjeta", detail: "Visa, Mastercard, Amex. Contactless en recepción." },
-  { id: "bizum", name: "Bizum", detail: "Al número de la sede. Confirmación inmediata." },
-  { id: "cash", name: "Efectivo", detail: "Hasta 1.000 € por operación (Ley 7/2012)." },
-  { id: "transfer", name: "Transferencia", detail: "Para tratamientos con presupuesto aceptado." },
-  { id: "financing", name: "Financiación", detail: "De 3 a 36 meses. Respuesta en 5 minutos." },
-  { id: "insurance", name: "Mutuas", detail: "Adeslas, Sanitas, DKV, Asisa y Mapfre (reembolso)." },
+  { id: "card", name: "Tarjeta", detail: "Visa, Mastercard, Amex y Discover." },
+  { id: "wallet", name: "Apple Pay · Google Pay", detail: "Pago sin contacto en recepción." },
+  { id: "hsa", name: "HSA / FSA", detail: "Aceptamos tarjetas de cuentas de salud." },
+  { id: "insurance", name: "Seguros PPO", detail: "Delta Dental, Cigna, Aetna, MetLife y Guardian. Facturamos por ti." },
+  { id: "financing", name: "Financiación", detail: "CareCredit y Cherry. Respuesta en 5 minutos." },
+  { id: "cash", name: "Sin seguro", detail: "Plan de membresía Alvea+ desde $29/mes." },
 ] as const;
 
 export const financingPlans = [
-  { months: 6, apr: "0 %", note: "Sin intereses ni comisiones" },
-  { months: 12, apr: "0 %", note: "Sin intereses ni comisiones" },
-  { months: 24, apr: "0 %", note: "Tratamientos desde 900 €" },
-  { months: 36, apr: "5,9 % TAE", note: "Ortodoncia e implantes múltiples" },
+  { months: 6, apr: "0 %", note: "Sin intereses (desde $200)" },
+  { months: 12, apr: "0 %", note: "Sin intereses (desde $1,000)" },
+  { months: 24, apr: "0 %", note: "Implantes y ortodoncia" },
+  { months: 36, apr: "9.9 % APR", note: "Tratamientos combinados" },
 ] as const;
 
 export const faqs = [
   {
     q: "¿Duele?",
-    a: "Casi nunca. Usamos anestesia local con aplicación previa de gel tópico. Si notas molestia, paramos al momento: tú levantas la mano y nosotros esperamos.",
+    a: "Casi nunca. Usamos anestesia local con gel tópico previo y, si lo necesitas, sedación consciente. Si notas molestia, levantas la mano y paramos.",
   },
   {
     q: "¿Cuánto cuesta la primera visita?",
-    a: "Es gratuita si inicias tratamiento con nosotros. Si solo quieres el diagnóstico y la radiografía, son 40 €.",
+    a: "Es gratis si inicias tratamiento con nosotros. Si solo quieres el diagnóstico y las radiografías, son $95. Con seguro PPO suele estar cubierta.",
   },
   {
     q: "¿Qué pasa en la primera visita?",
-    a: "Revisamos boca y encías, hacemos una panorámica digital y te damos el plan por escrito con un presupuesto cerrado. Dura unos 45 minutos.",
+    a: "Revisamos boca y encías, hacemos radiografías digitales y te damos el plan por escrito con un presupuesto cerrado. Dura unos 45 minutos.",
   },
   {
     q: "¿Atendéis urgencias?",
-    a: "Sí, el mismo día en horario de clínica. Fuera de horario, llama al +34 610 482 316 y te indicamos qué hacer.",
-  },
-  {
-    q: "¿Puedo pagar a plazos?",
-    a: "Sí. Desde 6 meses sin intereses en tratamientos a partir de 300 €. La aprobación tarda unos 5 minutos en recepción.",
+    a: "Sí, el mismo día en horario de clínica. Fuera de horario, llama al (323) 555-0199. Si hay dificultad para respirar o tragar, llama al 911.",
   },
   {
     q: "¿Trabajáis con mi seguro?",
-    a: "Trabajamos por reembolso con Adeslas, Sanitas, DKV, Asisa y Mapfre. Te damos la factura y el informe para que tu mutua te devuelva el importe.",
+    a: "Somos in-network con los principales seguros PPO y facturamos directamente. Te decimos tu copago antes de empezar.",
+  },
+  {
+    q: "¿Y si no tengo seguro?",
+    a: "Tienes precios cerrados, financiación sin intereses y el plan Alvea+ (limpiezas, revisiones y 15 % de descuento) desde $29/mes.",
   },
 ] as const;
 
@@ -347,10 +374,47 @@ export const results = [
   },
 ] as const;
 
+/** Galería de sonrisas (fotos de ejemplo). */
+export const smiles = [
+  { image: "/img/smile-1.jpg", treatment: "Carillas", detail: "2 visitas", neighborhood: "Echo Park" },
+  { image: "/img/smile-3.jpg", treatment: "Ortodoncia invisible", detail: "11 meses", neighborhood: "Downtown LA" },
+  { image: "/img/smile-2.jpg", treatment: "Blanqueamiento", detail: "4 semanas", neighborhood: "Venice" },
+  { image: "/img/smile-4.jpg", treatment: "Implante unitario", detail: "3 meses", neighborhood: "Los Feliz" },
+  { image: "/img/service-cosmetic.jpg", treatment: "Limpieza + blanqueamiento", detail: "1 mes", neighborhood: "Santa Monica" },
+] as const;
+
+/** Testimonios de EJEMPLO. Sustituir por reseñas verificadas. */
+export const testimonials = [
+  {
+    name: "Daniela R.",
+    place: "Silver Lake",
+    treatment: "Ortodoncia invisible",
+    text: "Me enseñaron cómo iba a quedar antes de empezar y me explicaron el precio al dólar. Cero sorpresas.",
+  },
+  {
+    name: "Kevin T.",
+    place: "Santa Monica",
+    treatment: "Urgencia",
+    text: "Llamé un sábado con la muela partida y a las dos horas estaba solucionado.",
+  },
+  {
+    name: "María José L.",
+    place: "Boyle Heights",
+    treatment: "Implante",
+    text: "Por fin una clínica donde mi madre puede hablar en español con su dentista sin intérprete.",
+  },
+  {
+    name: "Priya S.",
+    place: "West Hollywood",
+    treatment: "Blanqueamiento",
+    text: "Natural, nada de dientes de anuncio. Y la sensibilidad, controlada.",
+  },
+] as const;
+
 export const navLinks = [
   { href: "/#servicios", label: "Servicios", index: "02" },
   { href: "/#equipo", label: "Equipo", index: "03" },
-  { href: "/#resultados", label: "Resultados", index: "04" },
+  { href: "/#resultados", label: "Sonrisas", index: "04" },
   { href: "/#precios", label: "Precios", index: "05" },
   { href: "/#sedes", label: "Sedes", index: "07" },
 ] as const;
@@ -370,10 +434,18 @@ export function getLocation(id: string | null | undefined) {
 
 export function formatPrice(value: number) {
   if (value === 0) return "Gratis";
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" } as Intl.NumberFormatOptions).format(value);
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 }
 
-/** Agrupa días con el mismo horario: "Lun–Jue 09:00–20:00". */
+/** "13:30" → "1:30 PM" (formato habitual en EE. UU.). */
+export function formatTime(t: string) {
+  const [h, m] = t.split(":").map(Number);
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+/** Agrupa días con el mismo horario: "Lun–Vie 8:00 AM–6:00 PM". */
 export function summarizeHours(hours: OpeningHours) {
   const order: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
   const rows: { days: string; time: string }[] = [];
@@ -387,7 +459,7 @@ export function summarizeHours(hours: OpeningHours) {
   };
   for (const d of order) {
     const h = hours[d];
-    const time = h ? `${h[0]}–${h[1]}` : "Cerrado";
+    const time = h ? `${formatTime(h[0])}–${formatTime(h[1])}` : "Cerrado";
     if (time !== current) {
       flush();
       start = d;
