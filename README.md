@@ -34,3 +34,11 @@ Define `ANTHROPIC_API_KEY` en el entorno del servidor (p. ej. `.env.local`). Sin
 respuestas locales. El prompt de sistema y el modelo están en `app/api/assistant/route.ts`.
 
 Fotos: Unsplash (ver `assets/CREDITS.md`), sustituir por fotos propias antes de publicar.
+
+## Seguridad
+
+- **Claves:** solo en variables de entorno. Copia `.env.example` a `.env.local`; `.env*` está en `.gitignore`.
+- **Cabeceras:** `next.config.ts` añade CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`/`frame-ancestors` y `Permissions-Policy`.
+- **HTTPS:** Vercel/Netlify lo fuerzan solos. Tras un proxy TLS propio, define `FORCE_HTTPS=1` (`proxy.ts` redirige http → https).
+- **Formularios:** `/api/bookings` y `/api/newsletter` validan todo en el servidor (`lib/booking.ts` → `validateBookingRequest`), con honeypot, tiempo mínimo de rellenado, límite de tamaño, comprobación de origen y límite por IP (`lib/security.ts`). El límite es en memoria: con varias instancias, usa un almacén compartido (Upstash, Redis).
+- **Dependencias:** `npm audit` sin vulnerabilidades a fecha de esta versión.

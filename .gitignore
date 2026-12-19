@@ -3,3 +3,8 @@ node_modules/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+
+# Variables de entorno: nunca se suben (solo la plantilla)
+.env
+.env.*
+!.env.example

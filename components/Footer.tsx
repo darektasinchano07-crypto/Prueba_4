@@ -101,9 +101,10 @@ export function Footer() {
           </span>
           <span>{clinic.registry}</span>
           <span className="flex gap-4">
-            <a href="#" className="hover:text-ink">Aviso legal</a>
-            <a href="#" className="hover:text-ink">Privacidad (CCPA)</a>
-            <a href="#" className="hover:text-ink">Accesibilidad</a>
+            {/* Enlaces de ejemplo: faltan los textos legales reales. */}
+            <a href="#" className="hover:text-ink">Privacidad [PENDIENTE]</a>
+            <a href="#" className="hover:text-ink">Cookies [PENDIENTE]</a>
+            <a href="#" className="hover:text-ink">Aviso legal [PENDIENTE]</a>
           </span>
         </div>
       </div>

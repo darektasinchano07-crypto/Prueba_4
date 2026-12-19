@@ -5,6 +5,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { clinicContext } from "@/lib/assistant";
+import { guard, readJson } from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -20,6 +21,10 @@ DATOS DE LA CLÍNICA (JSON):
 ${clinicContext()}`;
 
 export async function POST(req: Request) {
+  // Origen + 20 mensajes por IP cada 10 minutos, para que nadie gaste la clave.
+  const blocked = guard(req, "assistant", 20, 10 * 60_000);
+  if (blocked) return blocked;
+
   if (!process.env.ANTHROPIC_API_KEY) {
     // 200 para no ensuciar la consola: el widget lee `enabled` y usa respuestas locales.
     return Response.json({ enabled: false });
@@ -27,11 +32,12 @@ export async function POST(req: Request) {
 
   let messages: ChatTurn[];
   try {
-    const body = (await req.json()) as { messages?: ChatTurn[] };
-    messages = (body.messages ?? [])
+    const body = await readJson<{ messages?: ChatTurn[] }>(req, 40_000);
+    if (!body || !Array.isArray(body.messages)) throw new Error("bad");
+    messages = body.messages
       .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
       .slice(-12)
-      .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }));
     // La conversación debe empezar por el usuario.
     while (messages.length && messages[0].role !== "user") messages.shift();
     if (!messages.length) throw new Error("empty");

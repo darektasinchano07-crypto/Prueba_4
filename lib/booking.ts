@@ -1,9 +1,10 @@
 /**
  * Lógica de reserva desacoplada de la UI.
  *
- * Hoy todo es local (huecos simulados + localStorage). Para conectar una agenda
- * real basta con reimplementar `getAvailability` y `submitBooking` llamando a
- * tu API (Doctoralia, Gesden, Clinic Cloud, Google Calendar…). La UI solo
+ * Los huecos son simulados. La confirmación pasa por POST /api/bookings, que
+ * valida todo en el servidor (ver `validateBookingRequest`); la copia local en
+ * localStorage solo alimenta «Mis citas». Para conectar una agenda real,
+ * reimplementa `getAvailability` y la ruta /api/bookings contra tu API (Doctoralia, Gesden, Clinic Cloud, Google Calendar…). La UI solo
  * depende de las firmas de este archivo.
  */
 import {
@@ -17,6 +18,7 @@ import {
   type Location,
   type Weekday,
 } from "@/data/clinic";
+import { EMAIL_RE, LIMITS } from "./validation";
 
 export type BookingDraft = {
   serviceId: string | null;
@@ -161,11 +163,67 @@ export function dayHasAvailability(params: Omit<Parameters<typeof getAvailabilit
 
 export function validatePatient(p: BookingDraft["patient"]) {
   const errors: Partial<Record<keyof BookingDraft["patient"], string>> = {};
-  if (p.name.trim().length < 3) errors.name = "Escribe tu nombre y apellido.";
+  const name = p.name.trim();
+  if (name.length < 3) errors.name = "Escribe tu nombre y apellido.";
+  else if (name.length > LIMITS.name || /[<>{}]|https?:\/\//i.test(name)) errors.name = "Revisa el nombre (sin enlaces ni símbolos raros).";
   const digits = p.phone.replace(/[^\d]/g, "");
-  if (digits.length < 10 || digits.length > 13) errors.phone = "Teléfono de 10 cifras, p. ej. (323) 555-0148.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.email.trim())) errors.email = "Revisa el formato del email.";
+  if (digits.length < 10 || digits.length > 13 || p.phone.length > LIMITS.phone || /[^\d\s()+.-]/.test(p.phone)) {
+    errors.phone = "Teléfono de 10 cifras, p. ej. (323) 555-0148.";
+  }
+  if (!EMAIL_RE.test(p.email.trim()) || p.email.length > LIMITS.email) errors.email = "Revisa el formato del email.";
+  if (p.notes.length > LIMITS.notes) errors.notes = `Máximo ${LIMITS.notes} caracteres.`;
   return errors;
+}
+
+type BookingRequest = {
+  draft?: Partial<BookingDraft> & { patient?: Partial<BookingDraft["patient"]> };
+  consent?: unknown;
+};
+
+/**
+ * Validación de servidor: no se fía de nada de lo que manda el navegador.
+ * Comprueba que servicio, dentista, sede, fecha y hora existen y que el hueco
+ * sigue libre, y normaliza los datos del paciente. Devuelve la cita lista o los errores.
+ */
+export function validateBookingRequest(body: BookingRequest, now = new Date()):
+  | { ok: true; booking: Omit<Booking, "code" | "createdAt" | "status"> }
+  | { ok: false; errors: Record<string, string> } {
+  const d = body.draft ?? {};
+  const s = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+  const patient: BookingDraft["patient"] = {
+    name: s(d.patient?.name, 200).trim().replace(/\s+/g, " "),
+    phone: s(d.patient?.phone, 40).trim(),
+    email: s(d.patient?.email, 300).trim().toLowerCase(),
+    notes: s(d.patient?.notes, 2000).trim(),
+    firstVisit: d.patient?.firstVisit === true,
+  };
+  const errors: Record<string, string> = { ...validatePatient(patient) };
+  if (body.consent !== true) errors.consent = "Necesario para reservar.";
+
+  const service = getService(typeof d.serviceId === "string" ? d.serviceId : undefined);
+  const location = getLocation(typeof d.locationId === "string" ? d.locationId : undefined);
+  const dentistId = d.dentistId === "any" ? "any" : getDentist(typeof d.dentistId === "string" ? d.dentistId : undefined)?.id;
+  const date = typeof d.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : null;
+  const time = typeof d.time === "string" && /^\d{2}:\d{2}$/.test(d.time) ? d.time : null;
+
+  if (!service || !location || !dentistId || !date || !time) {
+    errors.slot = "Faltan datos de la cita o no son válidos.";
+    return { ok: false, errors };
+  }
+  // Ventana permitida: de ayer (margen de zona horaria) a 60 días vista.
+  const day = fromISODate(date).getTime();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (Number.isNaN(day) || day < today - 86_400_000 || day > today + 60 * 86_400_000) {
+    errors.slot = "La fecha está fuera del periodo de reserva.";
+  }
+  const slot = getAvailability({ serviceId: service.id, dentistId, locationId: location.id, date }).find((x) => x.time === time);
+  if (!slot?.available) errors.slot = "Ese hueco ya no está disponible. Elige otra hora.";
+  if (Object.keys(errors).length) return { ok: false, errors };
+
+  return {
+    ok: true,
+    booking: { serviceId: service.id, dentistId: slot!.dentistId, locationId: location.id, date, time, patient },
+  };
 }
 
 /* ------------------------------------------------------------- confirmación */
@@ -182,24 +240,32 @@ export function makeBookingCode(seed = `${Date.now()}-${Math.random()}`) {
 }
 
 /** Simula la llamada al backend. Sustituir por `fetch('/api/bookings', …)`. */
-export async function submitBooking(draft: BookingDraft, resolvedDentistId: string): Promise<Booking> {
-  if (!draft.serviceId || !draft.locationId || !draft.date || !draft.time) {
-    throw new Error("Reserva incompleta");
+export class BookingError extends Error {
+  constructor(public errors: Record<string, string>) {
+    super(Object.values(errors)[0] ?? "No se pudo confirmar la cita.");
   }
-  await new Promise((r) => setTimeout(r, 650));
-  const booking: Booking = {
-    code: makeBookingCode(),
-    serviceId: draft.serviceId,
-    dentistId: resolvedDentistId,
-    locationId: draft.locationId,
-    date: draft.date,
-    time: draft.time,
-    patient: { ...draft.patient, name: draft.patient.name.trim(), email: draft.patient.email.trim() },
-    createdAt: new Date().toISOString(),
-    status: "confirmada",
-  };
-  saveBooking(booking);
-  return booking;
+}
+
+/**
+ * Envía la reserva al servidor (que la valida de nuevo) y guarda la copia local.
+ * `antiSpam` lleva el honeypot y la hora a la que se mostró el formulario.
+ */
+export async function submitBooking(draft: BookingDraft, consent: boolean, antiSpam: { website: string; startedAt: number }): Promise<Booking> {
+  let res: Response;
+  try {
+    res = await fetch("/api/bookings", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ draft, consent, ...antiSpam }),
+    });
+  } catch {
+    throw new BookingError({ network: "Sin conexión. Inténtalo de nuevo o llámanos." });
+  }
+  const data = (await res.json().catch(() => null)) as { booking?: Booking; errors?: Record<string, string> } | null;
+  if (res.status === 429) throw new BookingError({ rate: "Demasiados intentos. Espera unos minutos o llámanos." });
+  if (!res.ok || !data?.booking) throw new BookingError(data?.errors ?? { server: "No se pudo confirmar la cita. Llámanos y te ayudamos." });
+  saveBooking(data.booking);
+  return data.booking;
 }
 
 /* ------------------------------------------------------------- gestión local */

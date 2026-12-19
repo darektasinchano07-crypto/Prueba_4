@@ -13,6 +13,7 @@ import {
   formatLongDate,
   fromISODate,
   getAvailability,
+  BookingError,
   getStoredBookings,
   googleCalendarUrl,
   icsDataUrl,
@@ -55,6 +56,10 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [booking, setBooking] = useState<Booking | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  // Anti-spam: campo trampa invisible + momento en que se mostró el formulario.
+  const [honeypot, setHoneypot] = useState("");
+  const [startedAt] = useState(() => Date.now());
 
   const service = getService(draft.serviceId);
   const dentist = draft.dentistId && draft.dentistId !== "any" ? getDentist(draft.dentistId) : undefined;
@@ -107,10 +112,13 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
       setTouched(true);
       if (!canAdvance || !resolvedDentistId) return;
       setSubmitting(true);
+      setServerError(null);
       try {
-        const b = await submitBooking(draft, resolvedDentistId);
+        const b = await submitBooking(draft, consent, { website: honeypot, startedAt });
         setBooking(b);
         go(4);
+      } catch (err) {
+        setServerError(err instanceof BookingError ? err.message : "No se pudo confirmar la cita. Llámanos y te ayudamos.");
       } finally {
         setSubmitting(false);
       }
@@ -299,16 +307,17 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
             <StepBlock title="Tus datos" hint="Solo para confirmar la cita. No creamos cuenta.">
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field label="Nombre y apellidos" error={touched ? errors.name : undefined} id="f-name" className="sm:col-span-2">
-                  <input id="f-name" className="field" autoComplete="name" value={draft.patient.name} onChange={(e) => setPatient({ name: e.target.value })} aria-invalid={touched && Boolean(errors.name)} aria-describedby="f-name-err" />
+                  <input id="f-name" className="field" autoComplete="name" maxLength={80} value={draft.patient.name} onChange={(e) => setPatient({ name: e.target.value })} aria-invalid={touched && Boolean(errors.name)} aria-describedby="f-name-err" />
                 </Field>
                 <Field label="Teléfono móvil" error={touched ? errors.phone : undefined} id="f-phone">
-                  <input id="f-phone" className="field num" type="tel" inputMode="tel" autoComplete="tel" placeholder="(323) 555-0148" value={draft.patient.phone} onChange={(e) => setPatient({ phone: e.target.value })} aria-invalid={touched && Boolean(errors.phone)} aria-describedby="f-phone-err" />
+                  <input id="f-phone" className="field num" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} placeholder="(323) 555-0148" value={draft.patient.phone} onChange={(e) => setPatient({ phone: e.target.value })} aria-invalid={touched && Boolean(errors.phone)} aria-describedby="f-phone-err" />
                 </Field>
                 <Field label="Email" error={touched ? errors.email : undefined} id="f-email">
-                  <input id="f-email" className="field" type="email" inputMode="email" autoComplete="email" placeholder="tu@email.com" value={draft.patient.email} onChange={(e) => setPatient({ email: e.target.value })} aria-invalid={touched && Boolean(errors.email)} aria-describedby="f-email-err" />
+                  <input id="f-email" className="field" type="email" inputMode="email" autoComplete="email" maxLength={254} placeholder="tu@email.com" value={draft.patient.email} onChange={(e) => setPatient({ email: e.target.value })} aria-invalid={touched && Boolean(errors.email)} aria-describedby="f-email-err" />
                 </Field>
                 <Field label="Motivo o comentarios (opcional)" id="f-notes" className="sm:col-span-2">
-                  <textarea id="f-notes" rows={3} className="field h-auto py-3" value={draft.patient.notes} onChange={(e) => setPatient({ notes: e.target.value })} placeholder="Ej.: me sangran las encías al cepillarme" />
+                  <textarea id="f-notes" rows={3} maxLength={500} className="field h-auto py-3" value={draft.patient.notes} onChange={(e) => setPatient({ notes: e.target.value })} placeholder="Ej.: me sangran las encías al cepillarme" aria-describedby="f-notes-hint" />
+                  <span id="f-notes-hint" className="mt-1 block text-[12px] text-mute">Solo lo necesario para preparar la visita; los detalles médicos, mejor en consulta.</span>
                 </Field>
               </div>
               <div className="mt-6 grid gap-3 rounded-2xl bg-paper-2/70 p-4 text-[14px]">
@@ -319,11 +328,21 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
                 <label className="flex items-start gap-3">
                   <input type="checkbox" className="mt-0.5 size-4 accent-[var(--color-accent)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-invalid={touched && !consent} />
                   <span>
-                    Acepto el tratamiento de mis datos para gestionar la cita, según la política de privacidad.
+                    Acepto el tratamiento de mis datos para gestionar la cita, según la{" "}
+                    <a href="#" className="underline underline-offset-4">política de privacidad [PENDIENTE]</a>.
                     {touched && !consent ? <span className="mt-1 block text-[13px] text-warn">Necesario para reservar.</span> : null}
                   </span>
                 </label>
               </div>
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label htmlFor="f-website">Deja este campo vacío</label>
+                <input id="f-website" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+              </div>
+              {serverError ? (
+                <p role="alert" className="mt-5 rounded-2xl bg-warn/10 px-4 py-3 text-[14px] text-warn">
+                  {serverError}
+                </p>
+              ) : null}
             </StepBlock>
           )}
 
