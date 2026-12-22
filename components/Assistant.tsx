@@ -4,20 +4,49 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, MessageCircle, Send, X } from "lucide-react";
-import { quickChips, replyForChip, replyForText, type AssistantAction, type ChipId } from "@/lib/assistant";
+import { chipsFor, greetingFor, replyForChip, replyForText, type AssistantAction, type ChipId } from "@/lib/assistant";
+import type { Lang } from "@/lib/i18n";
 
 type Msg = { id: number; role: "user" | "assistant"; text: string; actions?: AssistantAction[] };
 
-let seq = 0;
-const greeting: Msg = {
-  id: seq++,
-  role: "assistant",
-  text: "¡Hola! Soy la recepción online de Alvea. Te ayudo con precios, horarios, sedes, seguros y citas. Elige una opción o escríbeme.",
+let seq = 1;
+const GREETING_ID = 0;
+
+const T = {
+  es: {
+    close: "Cerrar",
+    trigger: "¿Dudas? Pregúntanos",
+    dialog: "Asistente de la clínica",
+    title: "Recepción online",
+    sub: "Respuesta al momento · ES · EN",
+    closeAria: "Cerrar asistente",
+    typing: "Escribiendo",
+    ph: "¿Cuánto cuesta un implante?",
+    send: "Enviar",
+    chips: "Preguntas rápidas",
+    input: "Escribe tu pregunta",
+  },
+  en: {
+    close: "Close",
+    trigger: "Questions? Ask us",
+    dialog: "Clinic assistant",
+    title: "Online front desk",
+    sub: "Instant replies · EN · ES",
+    closeAria: "Close assistant",
+    typing: "Typing",
+    ph: "How much is an implant?",
+    send: "Send",
+    chips: "Quick questions",
+    input: "Type your question",
+  },
 };
 
-export function Assistant() {
+export function Assistant({ lang }: { lang: Lang }) {
+  const t = T[lang];
+  const quickChips = chipsFor(lang);
+  const greeting: Msg = { id: GREETING_ID, role: "assistant", text: greetingFor(lang) };
   const [open, setOpen] = useState(false);
-  const onBooking = usePathname()?.startsWith("/reservar");
+  const onBooking = /^(\/en)?\/reservar/.test(usePathname() ?? "");
   const [messages, setMessages] = useState<Msg[]>([greeting]);
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -54,7 +83,7 @@ export function Assistant() {
 
   const onChip = (id: ChipId, label: string) => {
     push({ role: "user", text: label });
-    push({ role: "assistant", ...replyForChip(id) });
+    push({ role: "assistant", ...replyForChip(id, lang) });
   };
 
   const send = async (e: React.FormEvent) => {
@@ -71,14 +100,14 @@ export function Assistant() {
         const res = await fetch("/api/assistant", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ messages: history.filter((m) => m.id !== greeting.id).map((m) => ({ role: m.role, content: m.text })) }),
+          body: JSON.stringify({ lang, messages: history.filter((m) => m.id !== GREETING_ID).map((m) => ({ role: m.role, content: m.text })) }),
         });
         const data = res.ok ? ((await res.json()) as { enabled?: boolean; text?: string }) : null;
         if (data?.enabled === false) llm.current = "off";
         if (data?.text) {
           llm.current = "on";
           setThinking(false);
-          push({ role: "assistant", text: data.text, actions: replyForText(text).actions });
+          push({ role: "assistant", text: data.text, actions: replyForText(text, lang).actions });
           return;
         }
       } catch {
@@ -86,7 +115,7 @@ export function Assistant() {
       }
       setThinking(false);
     }
-    push({ role: "assistant", ...replyForText(text) });
+    push({ role: "assistant", ...replyForText(text, lang) });
   };
 
   return (
@@ -102,13 +131,13 @@ export function Assistant() {
         <span className="grid size-10 place-items-center rounded-full bg-sun text-ink transition-[rotate] duration-300 group-hover:-rotate-12">
           {open ? <X className="size-5" aria-hidden /> : <MessageCircle className="size-5" aria-hidden />}
         </span>
-        {open ? "Cerrar" : "¿Dudas? Pregúntanos"}
+        {open ? t.close : t.trigger}
       </button>
 
       <div
         id="assistant-panel"
         role="dialog"
-        aria-label="Asistente de la clínica"
+        aria-label={t.dialog}
         aria-modal="false"
         inert={!open}
         className={`fixed right-0 bottom-0 z-50 flex h-[min(640px,calc(100dvh-5rem))] w-full origin-bottom-right flex-col overflow-hidden rounded-t-[var(--radius-card)] bg-card shadow-[var(--shadow-lift)] transition-[opacity,translate,scale] duration-200 ease-[var(--ease-out)] sm:right-6 sm:bottom-24 sm:w-[390px] sm:rounded-[var(--radius-card)] ${
@@ -120,13 +149,13 @@ export function Assistant() {
           <div className="relative flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-full bg-sun font-display text-[18px]">A</span>
             <div>
-              <p className="text-[15px] font-medium">Recepción online</p>
+              <p className="text-[15px] font-medium">{t.title}</p>
               <p className="flex items-center gap-1.5 text-[12px] text-ink-2">
-                <span className="size-1.5 rounded-full bg-sea" aria-hidden /> Respuesta al momento · ES · EN
+                <span className="size-1.5 rounded-full bg-sea" aria-hidden /> {t.sub}
               </p>
             </div>
           </div>
-          <button type="button" onClick={() => setOpen(false)} className="relative grid size-10 place-items-center rounded-full bg-card transition-colors hover:bg-paper" aria-label="Cerrar asistente">
+          <button type="button" onClick={() => setOpen(false)} className="relative grid size-10 place-items-center rounded-full bg-card transition-colors hover:bg-paper" aria-label={t.closeAria}>
             <X className="size-4" />
           </button>
         </div>
@@ -162,7 +191,7 @@ export function Assistant() {
             </div>
           ))}
           {thinking ? (
-            <p className="flex items-center gap-1 px-1 text-[13px] text-mute" aria-label="Escribiendo">
+            <p className="flex items-center gap-1 px-1 text-[13px] text-mute" aria-label={t.typing}>
               <span className="size-1.5 animate-bounce rounded-full bg-mute" />
               <span className="size-1.5 animate-bounce rounded-full bg-mute [animation-delay:120ms]" />
               <span className="size-1.5 animate-bounce rounded-full bg-mute [animation-delay:240ms]" />
@@ -170,7 +199,7 @@ export function Assistant() {
           ) : null}
         </div>
 
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pt-2 pb-3">
+        <div role="group" aria-label={t.chips} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pt-2 pb-3">
           {quickChips.map((c) => (
             <button
               key={c.id}
@@ -185,18 +214,18 @@ export function Assistant() {
 
         <form onSubmit={send} className="flex gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <label htmlFor="assistant-input" className="sr-only">
-            Escribe tu pregunta
+            {t.input}
           </label>
           <input
             ref={inputRef}
             id="assistant-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="¿Cuánto cuesta un implante?"
+            placeholder={t.ph}
             autoComplete="off"
             className="field h-12 flex-1 rounded-full"
           />
-          <button type="submit" className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-paper transition-[background-color,opacity] hover:bg-accent-deep disabled:opacity-30" disabled={!input.trim() || thinking} aria-label="Enviar">
+          <button type="submit" className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-paper transition-[background-color,opacity] hover:bg-accent-deep disabled:opacity-30" disabled={!input.trim() || thinking} aria-label={t.send}>
             <Send className="size-4" />
           </button>
         </form>

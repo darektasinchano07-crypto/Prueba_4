@@ -1,0 +1,121 @@
+/**
+ * Textos en inglés. Solo lo que cambia con el idioma; ids, precios, horarios,
+ * imágenes y teléfonos salen de data/clinic.ts. `getContent("en")` los fusiona.
+ */
+export const en = {
+  clinic: {
+    tagline: "Precise dentistry, with neighborhood warmth.",
+    city: "Los Angeles",
+    languages: "We speak English and Spanish",
+    registry: "Demo project · fictitious data",
+  },
+  kpis: [
+    { value: "16", unit: "yrs", label: "caring for smiles in LA" },
+    { value: "4.9", unit: "/5", label: "average rating (sample)" },
+    { value: "38,000", unit: "+", label: "patients seen" },
+    { value: "EN·ES", unit: "", label: "bilingual care" },
+  ],
+  story: {
+    title: "We started with two chairs on Sunset Boulevard.",
+    body: [
+      "In 2009 Dr. Lucía Moreno opened Alvea in a small Silver Lake storefront with a simple idea: explain every treatment the way she would explain it to her own family, in whichever language each patient feels at home.",
+      "Today we are three clinics and five specialists, but we still work the same way: a written estimate before we start, no rushing in the chair, and time for your questions.",
+    ],
+    signature: "Dr. Lucía Moreno, founder",
+    milestones: ["Opened in Silver Lake", "Arrived in Santa Monica", "New West Hollywood office", "3D scanner in all three offices"],
+  },
+  services: {
+    "primera-visita": {
+      name: "First visit",
+      short: "Full diagnosis",
+      description: "Exam, digital panoramic X-ray, a written plan and a fixed estimate.",
+      financingNote: "Free if you start treatment · $95 without treatment",
+      tag: "General",
+    },
+    higiene: {
+      name: "Cleaning & checkup",
+      short: "Professional hygiene",
+      description: "Ultrasonic cleaning, polishing, gum check and brushing tips.",
+      financingNote: "Covered 100% by most PPO plans",
+      tag: "Prevention",
+    },
+    blanqueamiento: {
+      name: "Teeth whitening",
+      short: "Cosmetic dentistry",
+      description: "In-office plus at-home whitening, with custom trays and sensitivity control.",
+      financingNote: "12 months interest-free",
+      tag: "Cosmetic",
+    },
+    implantes: {
+      name: "Implants",
+      short: "Guided surgery",
+      description: "Titanium implant with 3D planning and a final crown. 10-year warranty.",
+      financingNote: "Up to 24 months interest-free",
+      tag: "Surgery",
+    },
+    ortodoncia: {
+      name: "Clear aligners",
+      short: "Invisible orthodontics",
+      description: "Intraoral scan, a preview of your result and aligners with checkups included.",
+      financingNote: "Up to 36 months · 9.9% APR",
+      tag: "Orthodontics",
+    },
+    urgencias: {
+      name: "Emergencies",
+      short: "Pain, injury or a broken tooth",
+      description: "Same-day care for acute pain, infections, fractures or lost fillings.",
+      financingNote: "Credited toward your treatment",
+      tag: "Emergency",
+    },
+  },
+  dentists: {
+    "lucia-moreno": { name: "Dr. Lucía Moreno, DDS", role: "Founder · Clinical director", specialty: "Implants and oral surgery", quote: "When you understand your treatment, you go through it calmly." },
+    "marcus-reyes": { name: "Dr. Marcus Reyes, DMD", role: "Orthodontist", specialty: "Clear aligners and functional orthodontics", quote: "I like to show you your final smile before we begin." },
+    "hannah-kim": { name: "Dr. Hannah Kim, DDS", role: "Cosmetic dentist", specialty: "Cosmetic dentistry and veneers", quote: "Natural always beats perfect." },
+    "arjun-mehta": { name: "Dr. Arjun Mehta, DDS", role: "General dentist", specialty: "Root canals and emergencies", quote: "Nobody should spend a weekend with a toothache." },
+    "elena-ruiz": { name: "Dr. Elena Ruiz, DDS", role: "Periodontist", specialty: "Gums and maintenance", quote: "Healthy gums are the foundation of everything else." },
+  },
+  locations: {
+    "silver-lake": { transit: "Metro Bus 2 & 4 · Sunset/Edgecliffe stop", parking: "2 hours of validated parking in the building" },
+    "santa-monica": { transit: "Metro E Line · 17th St/SMC, 6-minute walk", parking: "Free parking behind the building" },
+    "west-hollywood": { transit: "Metro Bus 4 · Santa Monica/La Cienega stop", parking: "Free valet for patients" },
+  },
+  paymentMethods: {
+    card: { name: "Card", detail: "Visa, Mastercard, Amex and Discover." },
+    wallet: { name: "Apple Pay · Google Pay", detail: "Contactless payment at the front desk." },
+    hsa: { name: "HSA / FSA", detail: "We accept health savings account cards." },
+    insurance: { name: "PPO insurance", detail: "Delta Dental, Cigna, Aetna, MetLife and Guardian. We bill them for you." },
+    financing: { name: "Financing", detail: "CareCredit and Cherry. Answer in 5 minutes." },
+    cash: { name: "No insurance", detail: "Alvea+ membership plan from $29/month." },
+  },
+  financingPlans: ["Interest-free (from $200)", "Interest-free (from $1,000)", "Implants and orthodontics", "Combined treatments"],
+  faqs: [
+    { q: "Does it hurt?", a: "Almost never. We use local anesthesia with a numbing gel first and, if you need it, conscious sedation. If you feel discomfort, raise your hand and we stop." },
+    { q: "How much is the first visit?", a: "It's free if you start treatment with us. If you only want the diagnosis and X-rays, it's $95. With PPO insurance it's usually covered." },
+    { q: "What happens at the first visit?", a: "We check your teeth and gums, take digital X-rays and give you a written plan with a fixed estimate. It takes about 45 minutes." },
+    { q: "Do you take emergencies?", a: "Yes, same day during office hours. After hours, call (323) 555-0199. If you have trouble breathing or swallowing, call 911." },
+    { q: "Do you take my insurance?", a: "We're in-network with the major PPO plans and bill them directly. We tell you your copay before we start." },
+    { q: "What if I don't have insurance?", a: "You get fixed prices, interest-free financing and the Alvea+ plan (cleanings, checkups and 15% off) from $29/month." },
+  ],
+  results: {
+    blanqueamiento: { label: "Combined whitening", detail: "3 sessions · 4 weeks" },
+    ortodoncia: { label: "Clear aligners", detail: "14 months · 22 aligners" },
+  },
+  smiles: [
+    { treatment: "Veneers", detail: "2 visits" },
+    { treatment: "Clear aligners", detail: "11 months" },
+    { treatment: "Teeth whitening", detail: "4 weeks" },
+    { treatment: "Single implant", detail: "3 months" },
+    { treatment: "Cleaning + whitening", detail: "1 month" },
+    { treatment: "Clear aligners", detail: "9 months" },
+  ],
+  testimonials: [
+    { treatment: "Clear aligners", text: "They showed me how it would look before we started and explained the price down to the dollar. Zero surprises." },
+    { treatment: "Emergency", text: "I called on a Saturday with a cracked molar and two hours later it was fixed." },
+    { treatment: "Implant", text: "Finally a clinic where my mom can talk to her dentist in Spanish without an interpreter." },
+    { treatment: "Teeth whitening", text: "Natural, no billboard teeth. And the sensitivity was under control." },
+  ],
+  navLinks: ["Services", "Team", "Smiles", "Pricing", "Locations"],
+  weekdayNames: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  weekdayShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+} as const;

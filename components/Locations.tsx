@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Car, MapPin, MessageCircle, Navigation, Phone, TrainFront } from "lucide-react";
-import { formatTime, locations, summarizeHours, weekdayNames, type Location, type Weekday } from "@/data/clinic";
+import type { Location, Weekday } from "@/data/clinic";
+import { closedLabel, formatTime, getContent, summarizeHours } from "@/data/content";
+import { localHref, type Lang } from "@/lib/i18n";
 import { SectionHead } from "./SectionHead";
 import { Reveal } from "./Reveal";
 
@@ -17,19 +19,67 @@ function laNow() {
   return { day, mins: Number(get("hour")) * 60 + Number(get("minute")) };
 }
 
-function openStatus(loc: Location, now: { day: Weekday; mins: number }) {
+const T = {
+  es: {
+    closedToday: "Hoy cerrado",
+    opensAt: (t: string) => `Abre hoy a las ${t}`,
+    closedNow: "Cerrado por hoy",
+    openNow: (t: string) => `Abierto ahora · cierra a las ${t}`,
+    label: "Sedes",
+    titleA: "Tres clínicas, del Eastside ",
+    titleB: "a la playa",
+    aside: "Mismo equipo, mismos precios y una sola historia clínica. Parking validado en todas las sedes.",
+    open: "Abierto",
+    closed: "Cerrado",
+    laTime: "(hora de LA)",
+    hours: "Horario",
+    today: "hoy",
+    directions: "Cómo llegar",
+    book: "Reservar aquí",
+    ocean: "Océano Pacífico",
+    mapNote: "Los Ángeles · mapa ilustrativo",
+    see: "Ver",
+    selected: "Sede seleccionada",
+  },
+  en: {
+    closedToday: "Closed today",
+    opensAt: (t: string) => `Opens today at ${t}`,
+    closedNow: "Closed for today",
+    openNow: (t: string) => `Open now · closes at ${t}`,
+    label: "Locations",
+    titleA: "Three clinics, from the Eastside ",
+    titleB: "to the beach",
+    aside: "Same team, same prices and one shared patient record. Validated parking at every office.",
+    open: "Open",
+    closed: "Closed",
+    laTime: "(LA time)",
+    hours: "Hours",
+    today: "today",
+    directions: "Directions",
+    book: "Book here",
+    ocean: "Pacific Ocean",
+    mapNote: "Los Angeles · illustrative map",
+    see: "See",
+    selected: "Selected office",
+  },
+};
+type Dict = (typeof T)["es"];
+
+function openStatus(loc: Location, now: { day: Weekday; mins: number }, t: Dict) {
   const h = loc.hours[now.day];
-  if (!h) return { open: false, text: "Hoy cerrado" };
+  if (!h) return { open: false, text: t.closedToday };
   const [o, c] = h.map((t) => {
     const [hh, mm] = t.split(":").map(Number);
     return hh * 60 + mm;
   });
-  if (now.mins < o) return { open: false, text: `Abre hoy a las ${formatTime(h[0])}` };
-  if (now.mins >= c) return { open: false, text: "Cerrado por hoy" };
-  return { open: true, text: `Abierto ahora · cierra a las ${formatTime(h[1])}` };
+  if (now.mins < o) return { open: false, text: t.opensAt(formatTime(h[0])) };
+  if (now.mins >= c) return { open: false, text: t.closedNow };
+  return { open: true, text: t.openNow(formatTime(h[1])) };
 }
 
-export function Locations() {
+export function Locations({ lang }: { lang: Lang }) {
+  const { locations, weekdayNames } = getContent(lang);
+  const t = T[lang] as Dict;
   const [activeId, setActiveId] = useState(locations[0].id);
   const [now, setNow] = useState<{ day: Weekday; mins: number } | null>(null);
   const active = locations.find((l) => l.id === activeId)!;
@@ -40,7 +90,7 @@ export function Locations() {
     return () => clearInterval(t);
   }, []);
 
-  const status = now ? openStatus(active, now) : null;
+  const status = now ? openStatus(active, now, t) : null;
 
   return (
     <section id="sedes" aria-labelledby="sedes-title" className="py-20 md:py-28">
@@ -48,19 +98,20 @@ export function Locations() {
         <SectionHead
           id="sedes-title"
           index="07"
-          label="Sedes"
+          label={t.label}
           title={
             <>
-              Tres clínicas, del Eastside <span className="sunmark">a la playa</span>.
+              {t.titleA}
+              <span className="sunmark">{t.titleB}</span>.
             </>
           }
-          aside={<>Mismo equipo, mismos precios y una sola historia clínica. Parking validado en todas las sedes.</>}
+          aside={t.aside}
         />
 
         <div className="mt-12 grid gap-6 md:mt-16 lg:grid-cols-12 lg:gap-8">
           {/* Selector + ficha */}
           <Reveal className="flex flex-col gap-4 lg:col-span-5">
-            <div role="tablist" aria-label="Sedes" className="flex gap-1 rounded-full bg-paper-2 p-1">
+            <div role="tablist" aria-label={t.label} className="flex gap-1 rounded-full bg-paper-2 p-1">
               {locations.map((l) => (
                 <button
                   key={l.id}
@@ -90,10 +141,10 @@ export function Locations() {
                   aria-live="polite"
                 >
                   <span className={`size-1.5 rounded-full ${status?.open ? "bg-sea" : "bg-warn"}`} aria-hidden />
-                  {status ? (status.open ? "Abierto" : "Cerrado") : "…"}
+                  {status ? (status.open ? t.open : t.closed) : "…"}
                 </span>
               </div>
-              {status ? <p className="mt-2 text-[13px] text-mute">{status.text} (hora de LA)</p> : null}
+              {status ? <p className="mt-2 text-[13px] text-mute">{status.text} {t.laTime}</p> : null}
 
               <ul className="mt-5 space-y-2 text-[14px] text-ink-2">
                 <li className="flex items-center gap-2.5">
@@ -105,7 +156,7 @@ export function Locations() {
               </ul>
 
               <table className="num mt-6 w-full text-[14px]">
-                <caption className="mb-2 text-left text-[12px] font-medium text-mute">Horario</caption>
+                <caption className="mb-2 text-left text-[12px] font-medium text-mute">{t.hours}</caption>
                 <tbody>
                   {([1, 2, 3, 4, 5, 6, 0] as Weekday[]).map((d) => {
                     const h = active.hours[d];
@@ -114,9 +165,9 @@ export function Locations() {
                       <tr key={d} className={isToday ? "bg-sun/20" : ""}>
                         <th scope="row" className="rounded-l-lg py-1.5 pl-3 text-left font-normal">
                           {weekdayNames[d]}
-                          {isToday ? <span className="ml-2 text-[12px] font-medium text-accent-deep">hoy</span> : null}
+                          {isToday ? <span className="ml-2 text-[12px] font-medium text-accent-deep">{t.today}</span> : null}
                         </th>
-                        <td className={`rounded-r-lg py-1.5 pr-3 text-right ${h ? "" : "text-mute"}`}>{h ? `${formatTime(h[0])} – ${formatTime(h[1])}` : "Cerrado"}</td>
+                        <td className={`rounded-r-lg py-1.5 pr-3 text-right ${h ? "" : "text-mute"}`}>{h ? `${formatTime(h[0])} – ${formatTime(h[1])}` : closedLabel(lang)}</td>
                       </tr>
                     );
                   })}
@@ -131,10 +182,10 @@ export function Locations() {
                   <MessageCircle className="size-4" strokeWidth={1.6} aria-hidden /> WhatsApp
                 </a>
                 <a href={active.mapsUrl} target="_blank" rel="noreferrer" className="btn btn-ghost h-11 text-[14px]">
-                  <Navigation className="size-4" strokeWidth={1.6} aria-hidden /> Cómo llegar
+                  <Navigation className="size-4" strokeWidth={1.6} aria-hidden /> {t.directions}
                 </a>
-                <Link href={`/reservar?sede=${active.id}`} className="btn btn-primary group h-11 text-[14px]">
-                  Reservar aquí <ArrowRight className="arrow size-4" aria-hidden />
+                <Link href={localHref(lang, `/reservar?sede=${active.id}`)} className="btn btn-primary group h-11 text-[14px]">
+                  {t.book} <ArrowRight className="arrow size-4" aria-hidden />
                 </Link>
               </div>
             </div>
@@ -142,7 +193,7 @@ export function Locations() {
 
           {/* Mapa */}
           <Reveal delay={120} className="lg:col-span-7 lg:mt-14">
-            <CityMap activeId={activeId} onSelect={setActiveId} />
+            <CityMap lang={lang} t={t} locations={locations} activeId={activeId} onSelect={setActiveId} />
           </Reveal>
         </div>
       </div>
@@ -150,7 +201,19 @@ export function Locations() {
   );
 }
 
-function CityMap({ activeId, onSelect }: { activeId: string; onSelect: (id: string) => void }) {
+function CityMap({
+  lang,
+  t,
+  locations,
+  activeId,
+  onSelect,
+}: {
+  lang: Lang;
+  t: Dict;
+  locations: readonly Location[];
+  activeId: string;
+  onSelect: (id: string) => void;
+}) {
   const active = locations.find((l) => l.id === activeId)!;
   const flipX = active.map.x > 50;
 
@@ -194,11 +257,13 @@ function CityMap({ activeId, onSelect }: { activeId: string; onSelect: (id: stri
           <text x="29.5" y="10">I-405</text>
           <text x="58" y="34">US-101</text>
           <text x="84" y="64">Downtown</text>
-          <text x="1.5" y="40" transform="rotate(-90 3 40)" fill="#7fa7a3">Océano Pacífico</text>
+          <text x="1.5" y="40" transform="rotate(-90 3 40)" fill="#7fa7a3">
+            {t.ocean}
+          </text>
         </g>
       </svg>
 
-      <p className="absolute top-4 left-14 rounded-full bg-card/90 px-3 py-1 text-[12px] text-mute backdrop-blur">Los Ángeles · mapa ilustrativo</p>
+      <p className="absolute top-4 left-14 rounded-full bg-card/90 px-3 py-1 text-[12px] text-mute backdrop-blur">{t.mapNote}</p>
 
       {locations.map((l) => {
         const isActive = l.id === activeId;
@@ -207,7 +272,7 @@ function CityMap({ activeId, onSelect }: { activeId: string; onSelect: (id: stri
             key={l.id}
             type="button"
             onClick={() => onSelect(l.id)}
-            aria-label={`Ver ${l.name}`}
+            aria-label={`${t.see} ${l.name}`}
             aria-pressed={isActive}
             className="group absolute z-10 -translate-x-1/2 -translate-y-full"
             style={{ left: `${l.map.x}%`, top: `${l.map.y}%` }}
@@ -230,11 +295,11 @@ function CityMap({ activeId, onSelect }: { activeId: string; onSelect: (id: stri
         key={active.id}
         className={`rise absolute bottom-4 hidden w-[min(270px,calc(100%-2rem))] rounded-2xl bg-card p-4 shadow-[var(--shadow-lift)] lg:block ${flipX ? "left-4" : "right-4"}`}
       >
-        <p className="text-[12px] font-medium text-accent-deep">Sede seleccionada</p>
+        <p className="text-[12px] font-medium text-accent-deep">{t.selected}</p>
         <p className="mt-0.5 text-[16px] font-medium">{active.name}</p>
         <p className="text-[13px] text-ink-2">{active.address}</p>
         <ul className="num mt-3 space-y-0.5 text-[12px] text-ink-2">
-          {summarizeHours(active.hours).map((r) => (
+          {summarizeHours(active.hours, lang).map((r) => (
             <li key={r.days} className="flex justify-between gap-3">
               <span>{r.days}</span>
               <span>{r.time}</span>

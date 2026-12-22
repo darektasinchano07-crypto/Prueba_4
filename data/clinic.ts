@@ -89,7 +89,7 @@ export const story = {
     "Hoy somos tres clínicas y cinco especialistas, pero seguimos trabajando igual: presupuesto por escrito antes de empezar, sin prisas en el sillón y con tiempo para tus preguntas.",
   ],
   signature: "Dra. Lucía Moreno, fundadora",
-  image: "/img/la-skyline.jpg",
+  image: "/img/la-palms.jpg",
   milestones: [
     { year: "2009", text: "Abrimos en Silver Lake" },
     { year: "2015", text: "Llegamos a Santa Monica" },
@@ -104,7 +104,7 @@ export const services: Service[] = [
     name: "Primera visita",
     short: "Diagnóstico completo",
     description: "Exploración, radiografía panorámica digital, plan por escrito y presupuesto cerrado.",
-    image: "/img/hero-clinic.jpg",
+    image: "/img/clinic-bright.jpg",
     durationMin: 45,
     priceFrom: 0,
     monthlyFrom: null,
@@ -377,10 +377,11 @@ export const results = [
 /** Galería de sonrisas (fotos de ejemplo). */
 export const smiles = [
   { image: "/img/smile-1.jpg", treatment: "Carillas", detail: "2 visitas", neighborhood: "Echo Park" },
-  { image: "/img/smile-3.jpg", treatment: "Ortodoncia invisible", detail: "11 meses", neighborhood: "Downtown LA" },
-  { image: "/img/smile-2.jpg", treatment: "Blanqueamiento", detail: "4 semanas", neighborhood: "Venice" },
+  { image: "/img/smile-2.jpg", treatment: "Ortodoncia invisible", detail: "11 meses", neighborhood: "Downtown LA" },
+  { image: "/img/smile-3.jpg", treatment: "Blanqueamiento", detail: "4 semanas", neighborhood: "Venice" },
   { image: "/img/smile-4.jpg", treatment: "Implante unitario", detail: "3 meses", neighborhood: "Los Feliz" },
-  { image: "/img/service-cosmetic.jpg", treatment: "Limpieza + blanqueamiento", detail: "1 mes", neighborhood: "Santa Monica" },
+  { image: "/img/smile-5.jpg", treatment: "Limpieza + blanqueamiento", detail: "1 mes", neighborhood: "Santa Monica" },
+  { image: "/img/smile-6.jpg", treatment: "Ortodoncia invisible", detail: "9 meses", neighborhood: "Silver Lake" },
 ] as const;
 
 /** Testimonios de EJEMPLO. Sustituir por reseñas verificadas. */

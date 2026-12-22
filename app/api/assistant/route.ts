@@ -5,20 +5,31 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { clinicContext } from "@/lib/assistant";
+import type { Lang } from "@/lib/i18n";
 import { guard, readJson } from "@/lib/security";
 
 export const runtime = "nodejs";
 
 type ChatTurn = { role: "user" | "assistant"; content: string };
 
-const SYSTEM = `Eres el asistente web de una clínica dental en Los Ángeles, California (precios en USD). Respondes en español, en 1–4 frases cortas y claras.
+const RULES = `Eres el asistente web de una clínica dental en Los Ángeles, California (precios en USD). Respondes en 1–4 frases cortas y claras.
 Solo usas los datos de la clínica que aparecen abajo; si no está ahí, dilo y ofrece el teléfono.
 No das diagnósticos ni indicaciones médicas personalizadas: orientas y recomiendas una valoración en consulta.
-Ante dolor intenso, fiebre, hinchazón que crece o dificultad para tragar o respirar, recomienda llamar al teléfono de urgencias de la clínica o al 911.
-Para reservar, remite a la página /reservar.
+Ante dolor intenso, fiebre, hinchazón que crece o dificultad para tragar o respirar, recomienda llamar al teléfono de urgencias de la clínica o al 911.`;
+
+// Un prompt por idioma (los datos de la clínica ya vienen traducidos) para que la caché sirva en ambos.
+const SYSTEM: Record<Lang, string> = {
+  es: `${RULES}
+Responde en español, salvo que el paciente escriba en otro idioma. Para reservar, remite a la página /reservar.
 
 DATOS DE LA CLÍNICA (JSON):
-${clinicContext()}`;
+${clinicContext("es")}`,
+  en: `${RULES}
+Responde en inglés (English), salvo que el paciente escriba en otro idioma. Para reservar, remite a la página /en/reservar.
+
+DATOS DE LA CLÍNICA (JSON):
+${clinicContext("en")}`,
+};
 
 export async function POST(req: Request) {
   // Origen + 20 mensajes por IP cada 10 minutos, para que nadie gaste la clave.
@@ -31,9 +42,11 @@ export async function POST(req: Request) {
   }
 
   let messages: ChatTurn[];
+  let lang: Lang = "es";
   try {
-    const body = await readJson<{ messages?: ChatTurn[] }>(req, 40_000);
+    const body = await readJson<{ messages?: ChatTurn[]; lang?: unknown }>(req, 40_000);
     if (!body || !Array.isArray(body.messages)) throw new Error("bad");
+    if (body.lang === "en") lang = "en";
     messages = body.messages
       .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
       .slice(-12)
@@ -54,7 +67,7 @@ export async function POST(req: Request) {
       // Si el modelo declina una petición, la API la reintenta en un modelo alternativo.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: SYSTEM[lang], cache_control: { type: "ephemeral" } }],
       messages,
     });
 

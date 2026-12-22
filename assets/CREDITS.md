@@ -32,3 +32,12 @@ Añadidas en la v2 (Unsplash License):
 | public/img/smile-4.jpg | 1500648767791-00dcc994a43e |
 | public/img/la-skyline.jpg | 1515896769750-31548aa180ed |
 | public/img/la-street.jpg | 1542737579-ba0a385f3b84 |
+
+## v2.2 (tono frío) — Unsplash
+- clinic-hero.jpg — photo-1629909613654-28e377c37b09
+- clinic-bright.jpg — photo-1609207825181-52d3214556dd (etalonaje frío)
+- la-night.jpg — photo-1444723121867-7a241cacace9
+- la-palms.jpg — photo-1597982087634-9884f03198ce (etalonaje frío)
+- smile-1…6.jpg — photo-1548142813-c348350df52b, photo-1527980965255-d3b416303d12, photo-1517365830460-955ce3ccd263, photo-1591084728795-1149f32d9866, photo-1573497019940-1c28c88b4f3e, photo-1595152772835-219674b2a8a6
+- cta-smile.jpg — photo-1580489944761-15a19d654956
+- Se retiran la-street.jpg y la-skyline.jpg.

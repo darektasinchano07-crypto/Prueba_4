@@ -1,13 +1,44 @@
 import Link from "next/link";
 import { Phone, Siren } from "lucide-react";
-import { clinic, locations, services, summarizeHours } from "@/data/clinic";
+import { getContent, summarizeHours } from "@/data/content";
+import { localHref, type Lang } from "@/lib/i18n";
 import { Newsletter } from "./Newsletter";
 import { Wordmark } from "./Wordmark";
 
 const tel = (p: string) => `tel:+1${p.replace(/\D/g, "")}`;
 const linkCls = "rounded-sm text-ink-2 transition-colors hover:text-ink";
 
-export function Footer() {
+const T = {
+  es: {
+    contact: "Contacto",
+    claimA: "Sonrisas sanas, ",
+    claimB: "sin prisas",
+    claimC: ", en Los Ángeles.",
+    services: "Servicios",
+    clinic: "Clínica",
+    links: ["Equipo e historia", "Sonrisas", "Precios y seguros", "Preguntas", "Reservar / mis citas"],
+    urgent: "Urgencias dentales",
+    urgentText: (n: string) => `Cita el mismo día. Si hay fiebre alta o te cuesta respirar, llama al ${n}.`,
+    legal: ["Privacidad [PENDIENTE]", "Cookies [PENDIENTE]", "Aviso legal [PENDIENTE]"],
+  },
+  en: {
+    contact: "Contact",
+    claimA: "Healthy smiles, ",
+    claimB: "unhurried",
+    claimC: ", in Los Angeles.",
+    services: "Services",
+    clinic: "Clinic",
+    links: ["Team & story", "Smiles", "Pricing & insurance", "FAQ", "Book / my appointments"],
+    urgent: "Dental emergencies",
+    urgentText: (n: string) => `Same-day appointments. If you have a high fever or trouble breathing, call ${n}.`,
+    legal: ["Privacy [PENDING]", "Cookies [PENDING]", "Legal notice [PENDING]"],
+  },
+};
+const clinicHrefs = ["/#equipo", "/#resultados", "/#precios", "/#faq", "/reservar"];
+
+export function Footer({ lang }: { lang: Lang }) {
+  const { clinic, locations, services } = getContent(lang);
+  const t = T[lang];
   return (
     <footer className="relative mt-10 overflow-hidden rounded-t-[var(--radius-panel)] bg-paper-2 pt-16 md:mt-16 md:pt-20">
       <span className="glow -top-24 left-[8%] size-[420px]" aria-hidden />
@@ -16,23 +47,25 @@ export function Footer() {
           {/* Boletín + contacto */}
           <div className="lg:col-span-5">
             <p className="eyebrow">
-              <b>09</b> Contacto
+              <b>09</b> {t.contact}
             </p>
             <p className="mt-5 max-w-[16ch] font-display text-[34px] leading-[1.05] md:text-[42px]">
-              Sonrisas sanas, <span className="sunmark">sin prisas</span>, en Los Ángeles.
+              {t.claimA}
+              <span className="sunmark">{t.claimB}</span>
+              {t.claimC}
             </p>
             <div className="card mt-8 max-w-md p-5">
-              <Newsletter />
+              <Newsletter lang={lang} />
             </div>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-3 lg:pt-4">
-            <nav aria-label="Servicios">
-              <p className="text-[13px] font-medium text-mute">Servicios</p>
+            <nav aria-label={t.services}>
+              <p className="text-[13px] font-medium text-mute">{t.services}</p>
               <ul className="mt-4 space-y-2.5 text-[15px]">
                 {services.map((s) => (
                   <li key={s.id}>
-                    <Link href={`/reservar?servicio=${s.id}`} className={linkCls}>
+                    <Link href={localHref(lang, `/reservar?servicio=${s.id}`)} className={linkCls}>
                       {s.name}
                     </Link>
                   </li>
@@ -40,27 +73,29 @@ export function Footer() {
               </ul>
             </nav>
 
-            <nav aria-label="Clínica">
-              <p className="text-[13px] font-medium text-mute">Clínica</p>
+            <nav aria-label={t.clinic}>
+              <p className="text-[13px] font-medium text-mute">{t.clinic}</p>
               <ul className="mt-4 space-y-2.5 text-[15px]">
-                <li><Link href="/#equipo" className={linkCls}>Equipo e historia</Link></li>
-                <li><Link href="/#resultados" className={linkCls}>Sonrisas</Link></li>
-                <li><Link href="/#precios" className={linkCls}>Precios y seguros</Link></li>
-                <li><Link href="/#faq" className={linkCls}>Preguntas</Link></li>
-                <li><Link href="/reservar" className={linkCls}>Reservar / mis citas</Link></li>
+                {clinicHrefs.map((h, i) => (
+                  <li key={h}>
+                    <Link href={localHref(lang, h)} className={linkCls}>
+                      {t.links[i]}
+                    </Link>
+                  </li>
+                ))}
                 <li><a href={`mailto:${clinic.email}`} className={linkCls}>{clinic.email}</a></li>
               </ul>
             </nav>
 
             <div className="rounded-[var(--radius-card)] bg-ink p-5 text-paper sm:col-span-2 lg:col-span-1 lg:-mt-4">
               <p className="flex items-center gap-2 text-[13px] font-medium text-sun">
-                <Siren className="size-4" aria-hidden /> Urgencias dentales
+                <Siren className="size-4" aria-hidden /> {t.urgent}
               </p>
               <a href={tel(clinic.emergencyPhone)} className="num mt-2 block text-[22px] font-medium">
                 {clinic.emergencyPhone}
               </a>
               <p className="mt-2 text-[13px] leading-snug text-paper/70">
-                Cita el mismo día. Si hay fiebre alta o te cuesta respirar, llama al {clinic.emergencyPublic}.
+                {t.urgentText(clinic.emergencyPublic)}
               </p>
               <p className="mt-4 text-[13px] text-paper/70">{clinic.languages}</p>
             </div>
@@ -76,8 +111,8 @@ export function Footer() {
                 {l.address}, {l.postalCode}
               </p>
               <ul className="num mt-2 text-[13px] text-mute">
-                {summarizeHours(l.hours)
-                  .filter((r) => r.time !== "Cerrado")
+                {summarizeHours(l.hours, lang)
+                  .filter((r) => !r.closed)
                   .map((r) => (
                     <li key={r.days}>
                       {r.days} · {r.time}
@@ -102,9 +137,11 @@ export function Footer() {
           <span>{clinic.registry}</span>
           <span className="flex gap-4">
             {/* Enlaces de ejemplo: faltan los textos legales reales. */}
-            <a href="#" className="hover:text-ink">Privacidad [PENDIENTE]</a>
-            <a href="#" className="hover:text-ink">Cookies [PENDIENTE]</a>
-            <a href="#" className="hover:text-ink">Aviso legal [PENDIENTE]</a>
+            {t.legal.map((l) => (
+              <a key={l} href="#" className="hover:text-ink">
+                {l}
+              </a>
+            ))}
           </span>
         </div>
       </div>

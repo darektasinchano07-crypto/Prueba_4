@@ -7,7 +7,12 @@ import { EMAIL_RE } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
-type Body = { email?: unknown; consent?: unknown; website?: unknown; startedAt?: unknown };
+type Body = { email?: unknown; consent?: unknown; lang?: unknown; website?: unknown; startedAt?: unknown };
+
+const MSG = {
+  es: { email: "Escribe un email válido, por ejemplo nombre@correo.com.", consent: "Necesitamos tu consentimiento para enviarte el boletín." },
+  en: { email: "Enter a valid email, e.g. name@email.com.", consent: "We need your consent to send you the newsletter." },
+};
 
 export async function POST(req: Request) {
   const blocked = guard(req, "newsletter", 5, 10 * 60_000);
@@ -19,10 +24,11 @@ export async function POST(req: Request) {
   // A un bot le respondemos "ok" para no darle pistas, pero no guardamos nada.
   if (isBot(body.website, body.startedAt, 1500)) return Response.json({ ok: true });
 
+  const m = MSG[body.lang === "en" ? "en" : "es"];
   const email = str(body.email, 254).trim().toLowerCase();
   const errors: Record<string, string> = {};
-  if (!EMAIL_RE.test(email)) errors.email = "Escribe un email válido, por ejemplo nombre@correo.com.";
-  if (body.consent !== true) errors.consent = "Necesitamos tu consentimiento para enviarte el boletín.";
+  if (!EMAIL_RE.test(email)) errors.email = m.email;
+  if (body.consent !== true) errors.consent = m.consent;
   if (Object.keys(errors).length) return Response.json({ errors }, { status: 422 });
 
   // TODO: enviar `email` al proveedor de email marketing (doble opt-in recomendado).

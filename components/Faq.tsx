@@ -3,13 +3,33 @@
 import Image from "next/image";
 import { useId, useState } from "react";
 import { MessageCircle, Phone, Plus } from "lucide-react";
-import { clinic, dentists, faqs } from "@/data/clinic";
+import { getContent } from "@/data/content";
+import type { Lang } from "@/lib/i18n";
 import { SectionHead } from "./SectionHead";
 import { Reveal } from "./Reveal";
 
 const tel = (p: string) => `tel:+1${p.replace(/\D/g, "")}`;
 
-export function Faq() {
+const T = {
+  es: {
+    label: "Preguntas",
+    title: "Respuestas cortas, sin letra pequeña.",
+    missing: "¿Tu duda no está aquí?",
+    reception: "Recepción responde de lunes a sábado.",
+    ask: "Preguntar al asistente",
+  },
+  en: {
+    label: "Questions",
+    title: "Short answers, no fine print.",
+    missing: "Don't see your question?",
+    reception: "Our front desk answers Monday to Saturday.",
+    ask: "Ask the assistant",
+  },
+};
+
+export function Faq({ lang }: { lang: Lang }) {
+  const { clinic, dentists, faqs } = getContent(lang);
+  const t = T[lang];
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
 
@@ -18,7 +38,7 @@ export function Faq() {
       <div className="frame grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <SectionHead id="faq-title" index="06" label="Preguntas" title="Respuestas cortas, sin letra pequeña." layout="stack" />
+            <SectionHead id="faq-title" index="06" label={t.label} title={t.title} layout="stack" />
             <Reveal delay={100} className="card mt-10 p-6 md:p-7">
               <div className="flex -space-x-2">
                 {dentists.slice(2, 5).map((d) => (
@@ -27,14 +47,16 @@ export function Faq() {
                   </span>
                 ))}
               </div>
-              <p className="mt-4 text-[17px] font-medium">¿Tu duda no está aquí?</p>
-              <p className="mt-1 text-[15px] text-ink-2">Recepción responde de lunes a sábado. {clinic.languages}.</p>
+              <p className="mt-4 text-[17px] font-medium">{t.missing}</p>
+              <p className="mt-1 text-[15px] text-ink-2">
+                {t.reception} {clinic.languages}.
+              </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <a href={tel(clinic.mainPhone)} className="btn btn-ghost num h-11">
                   <Phone className="size-4" strokeWidth={1.6} aria-hidden /> {clinic.mainPhone}
                 </a>
                 <button type="button" onClick={() => window.dispatchEvent(new Event("alvea:assistant"))} className="btn btn-primary h-11">
-                  <MessageCircle className="size-4" aria-hidden /> Preguntar al asistente
+                  <MessageCircle className="size-4" aria-hidden /> {t.ask}
                 </button>
               </div>
             </Reveal>

@@ -19,6 +19,57 @@ import {
   type Weekday,
 } from "@/data/clinic";
 import { EMAIL_RE, LIMITS } from "./validation";
+import { findDentist, findLocation, findService } from "@/data/content";
+import type { Lang } from "./i18n";
+
+/** Mensajes de la reserva en cada idioma (cliente y servidor). */
+const M = {
+  es: {
+    name: "Escribe tu nombre y apellido.",
+    nameBad: "Revisa el nombre (sin enlaces ni símbolos raros).",
+    phone: "Teléfono de 10 cifras, p. ej. (323) 555-0148.",
+    email: "Revisa el formato del email.",
+    notes: (n: number) => `Máximo ${n} caracteres.`,
+    consent: "Necesario para reservar.",
+    missing: "Faltan datos de la cita o no son válidos.",
+    window: "La fecha está fuera del periodo de reserva.",
+    taken: "Ese hueco ya no está disponible. Elige otra hora.",
+    network: "Sin conexión. Inténtalo de nuevo o llámanos.",
+    rate: "Demasiados intentos. Espera unos minutos o llámanos.",
+    server: "No se pudo confirmar la cita. Llámanos y te ayudamos.",
+    spam: "No hemos podido verificar el envío. Llámanos y te ayudamos.",
+    bad: "Petición no válida.",
+    appt: "Cita",
+    code: "Código",
+    arrive: "Llega 10 minutos antes y trae tu tarjeta del seguro. Para cambios:",
+    reminder: "Recordatorio de cita",
+    wa: (code: string, svc: string, date: string, time: string, loc: string) =>
+      `Hola, tengo la cita ${code} (${svc}) el ${date} a las ${time} en ${loc}. Quería confirmarla.`,
+  },
+  en: {
+    name: "Enter your first and last name.",
+    nameBad: "Check the name (no links or unusual symbols).",
+    phone: "10-digit phone, e.g. (323) 555-0148.",
+    email: "Check the email format.",
+    notes: (n: number) => `${n} characters max.`,
+    consent: "Required to book.",
+    missing: "Some appointment details are missing or invalid.",
+    window: "That date is outside the booking window.",
+    taken: "That slot is no longer available. Please pick another time.",
+    network: "No connection. Try again or give us a call.",
+    rate: "Too many attempts. Wait a few minutes or give us a call.",
+    server: "We couldn't confirm the appointment. Call us and we'll help.",
+    spam: "We couldn't verify the submission. Call us and we'll help.",
+    bad: "Invalid request.",
+    appt: "Appointment",
+    code: "Code",
+    arrive: "Please arrive 10 minutes early and bring your insurance card. To make changes:",
+    reminder: "Appointment reminder",
+    wa: (code: string, svc: string, date: string, time: string, loc: string) =>
+      `Hi, I have appointment ${code} (${svc}) on ${date} at ${time} at ${loc}. I'd like to confirm it.`,
+  },
+};
+export const bookingMessages = (lang: Lang) => M[lang];
 
 export type BookingDraft = {
   serviceId: string | null;
@@ -51,6 +102,8 @@ export const emptyDraft: BookingDraft = {
 };
 
 export const STEPS = ["Servicio", "Dentista", "Fecha y hora", "Datos", "Confirmación"] as const;
+const STEPS_EN = ["Service", "Dentist", "Date & time", "Details", "Confirmation"] as const;
+export const stepsFor = (lang: Lang): readonly string[] => (lang === "en" ? STEPS_EN : STEPS);
 
 /* ------------------------------------------------------------------ fechas */
 
@@ -66,8 +119,8 @@ export function fromISODate(iso: string) {
   return new Date(y, m - 1, d);
 }
 
-export function formatLongDate(iso: string) {
-  return new Intl.DateTimeFormat("es-US", { weekday: "long", day: "numeric", month: "long" }).format(fromISODate(iso));
+export function formatLongDate(iso: string, lang: Lang = "es") {
+  return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-US", { weekday: "long", day: "numeric", month: "long" }).format(fromISODate(iso));
 }
 
 /** Próximos `count` días a partir de mañana. */
@@ -161,17 +214,18 @@ export function dayHasAvailability(params: Omit<Parameters<typeof getAvailabilit
 
 /* ------------------------------------------------------------- validación */
 
-export function validatePatient(p: BookingDraft["patient"]) {
+export function validatePatient(p: BookingDraft["patient"], lang: Lang = "es") {
+  const m = M[lang];
   const errors: Partial<Record<keyof BookingDraft["patient"], string>> = {};
   const name = p.name.trim();
-  if (name.length < 3) errors.name = "Escribe tu nombre y apellido.";
-  else if (name.length > LIMITS.name || /[<>{}]|https?:\/\//i.test(name)) errors.name = "Revisa el nombre (sin enlaces ni símbolos raros).";
+  if (name.length < 3) errors.name = m.name;
+  else if (name.length > LIMITS.name || /[<>{}]|https?:\/\//i.test(name)) errors.name = m.nameBad;
   const digits = p.phone.replace(/[^\d]/g, "");
   if (digits.length < 10 || digits.length > 13 || p.phone.length > LIMITS.phone || /[^\d\s()+.-]/.test(p.phone)) {
-    errors.phone = "Teléfono de 10 cifras, p. ej. (323) 555-0148.";
+    errors.phone = m.phone;
   }
-  if (!EMAIL_RE.test(p.email.trim()) || p.email.length > LIMITS.email) errors.email = "Revisa el formato del email.";
-  if (p.notes.length > LIMITS.notes) errors.notes = `Máximo ${LIMITS.notes} caracteres.`;
+  if (!EMAIL_RE.test(p.email.trim()) || p.email.length > LIMITS.email) errors.email = m.email;
+  if (p.notes.length > LIMITS.notes) errors.notes = m.notes(LIMITS.notes);
   return errors;
 }
 
@@ -185,7 +239,7 @@ type BookingRequest = {
  * Comprueba que servicio, dentista, sede, fecha y hora existen y que el hueco
  * sigue libre, y normaliza los datos del paciente. Devuelve la cita lista o los errores.
  */
-export function validateBookingRequest(body: BookingRequest, now = new Date()):
+export function validateBookingRequest(body: BookingRequest, now = new Date(), lang: Lang = "es"):
   | { ok: true; booking: Omit<Booking, "code" | "createdAt" | "status"> }
   | { ok: false; errors: Record<string, string> } {
   const d = body.draft ?? {};
@@ -197,8 +251,9 @@ export function validateBookingRequest(body: BookingRequest, now = new Date()):
     notes: s(d.patient?.notes, 2000).trim(),
     firstVisit: d.patient?.firstVisit === true,
   };
-  const errors: Record<string, string> = { ...validatePatient(patient) };
-  if (body.consent !== true) errors.consent = "Necesario para reservar.";
+  const m = M[lang];
+  const errors: Record<string, string> = { ...validatePatient(patient, lang) };
+  if (body.consent !== true) errors.consent = m.consent;
 
   const service = getService(typeof d.serviceId === "string" ? d.serviceId : undefined);
   const location = getLocation(typeof d.locationId === "string" ? d.locationId : undefined);
@@ -207,17 +262,17 @@ export function validateBookingRequest(body: BookingRequest, now = new Date()):
   const time = typeof d.time === "string" && /^\d{2}:\d{2}$/.test(d.time) ? d.time : null;
 
   if (!service || !location || !dentistId || !date || !time) {
-    errors.slot = "Faltan datos de la cita o no son válidos.";
+    errors.slot = m.missing;
     return { ok: false, errors };
   }
   // Ventana permitida: de ayer (margen de zona horaria) a 60 días vista.
   const day = fromISODate(date).getTime();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   if (Number.isNaN(day) || day < today - 86_400_000 || day > today + 60 * 86_400_000) {
-    errors.slot = "La fecha está fuera del periodo de reserva.";
+    errors.slot = m.window;
   }
   const slot = getAvailability({ serviceId: service.id, dentistId, locationId: location.id, date }).find((x) => x.time === time);
-  if (!slot?.available) errors.slot = "Ese hueco ya no está disponible. Elige otra hora.";
+  if (!slot?.available) errors.slot = m.taken;
   if (Object.keys(errors).length) return { ok: false, errors };
 
   return {
@@ -242,7 +297,7 @@ export function makeBookingCode(seed = `${Date.now()}-${Math.random()}`) {
 /** Simula la llamada al backend. Sustituir por `fetch('/api/bookings', …)`. */
 export class BookingError extends Error {
   constructor(public errors: Record<string, string>) {
-    super(Object.values(errors)[0] ?? "No se pudo confirmar la cita.");
+    super(Object.values(errors)[0] ?? M.es.server);
   }
 }
 
@@ -250,20 +305,26 @@ export class BookingError extends Error {
  * Envía la reserva al servidor (que la valida de nuevo) y guarda la copia local.
  * `antiSpam` lleva el honeypot y la hora a la que se mostró el formulario.
  */
-export async function submitBooking(draft: BookingDraft, consent: boolean, antiSpam: { website: string; startedAt: number }): Promise<Booking> {
+export async function submitBooking(
+  draft: BookingDraft,
+  consent: boolean,
+  antiSpam: { website: string; startedAt: number },
+  lang: Lang = "es",
+): Promise<Booking> {
+  const m = M[lang];
   let res: Response;
   try {
     res = await fetch("/api/bookings", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ draft, consent, ...antiSpam }),
+      body: JSON.stringify({ draft, consent, lang, ...antiSpam }),
     });
   } catch {
-    throw new BookingError({ network: "Sin conexión. Inténtalo de nuevo o llámanos." });
+    throw new BookingError({ network: m.network });
   }
   const data = (await res.json().catch(() => null)) as { booking?: Booking; errors?: Record<string, string> } | null;
-  if (res.status === 429) throw new BookingError({ rate: "Demasiados intentos. Espera unos minutos o llámanos." });
-  if (!res.ok || !data?.booking) throw new BookingError(data?.errors ?? { server: "No se pudo confirmar la cita. Llámanos y te ayudamos." });
+  if (res.status === 429) throw new BookingError({ rate: m.rate });
+  if (!res.ok || !data?.booking) throw new BookingError(data?.errors ?? { server: m.server });
   saveBooking(data.booking);
   return data.booking;
 }
@@ -313,20 +374,21 @@ function bookingRange(b: Pick<Booking, "date" | "time" | "serviceId">) {
 const stamp = (d: Date) =>
   `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
 
-function describe(b: Booking) {
-  const service = getService(b.serviceId);
-  const dentist = getDentist(b.dentistId);
-  const location = getLocation(b.locationId);
+function describe(b: Booking, lang: Lang) {
+  const m = M[lang];
+  const service = findService(lang, b.serviceId);
+  const dentist = findDentist(lang, b.dentistId);
+  const location = findLocation(lang, b.locationId);
   return {
-    title: `${service?.name ?? "Cita"} · ${clinic.name}`,
-    details: `Código ${b.code}. ${dentist?.name ?? ""}. Llega 10 minutos antes y trae tu tarjeta del seguro. Para cambios: ${location?.phone ?? clinic.mainPhone}.`,
+    title: `${service?.name ?? m.appt} · ${clinic.name}`,
+    details: `${m.code} ${b.code}. ${dentist?.name ?? ""}. ${m.arrive} ${location?.phone ?? clinic.mainPhone}.`,
     where: location ? `${location.name}, ${location.address}, ${location.postalCode}` : clinic.city,
   };
 }
 
-export function googleCalendarUrl(b: Booking) {
+export function googleCalendarUrl(b: Booking, lang: Lang = "es") {
   const { start, end } = bookingRange(b);
-  const d = describe(b);
+  const d = describe(b, lang);
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: d.title,
@@ -338,9 +400,9 @@ export function googleCalendarUrl(b: Booking) {
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function icsDataUrl(b: Booking) {
+export function icsDataUrl(b: Booking, lang: Lang = "es") {
   const { start, end } = bookingRange(b);
-  const d = describe(b);
+  const d = describe(b, lang);
   const esc = (s: string) => s.replace(/[,;\\]/g, (c) => `\\${c}`);
   const ics = [
     "BEGIN:VCALENDAR",
@@ -357,7 +419,7 @@ export function icsDataUrl(b: Booking) {
     "BEGIN:VALARM",
     "TRIGGER:-PT24H",
     "ACTION:DISPLAY",
-    "DESCRIPTION:Recordatorio de cita",
+    `DESCRIPTION:${M[lang].reminder}`,
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -365,9 +427,9 @@ export function icsDataUrl(b: Booking) {
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
 }
 
-export function whatsappUrl(b: Booking) {
-  const location = getLocation(b.locationId);
-  const service = getService(b.serviceId);
-  const text = `Hola, tengo la cita ${b.code} (${service?.name}) el ${formatLongDate(b.date)} a las ${formatTime(b.time)} en ${location?.name}. Quería confirmarla.`;
+export function whatsappUrl(b: Booking, lang: Lang = "es") {
+  const location = findLocation(lang, b.locationId);
+  const service = findService(lang, b.serviceId);
+  const text = M[lang].wa(b.code, service?.name ?? "", formatLongDate(b.date, lang), formatTime(b.time), location?.name ?? "");
   return `https://wa.me/${location?.whatsapp ?? clinic.mainWhatsapp}?text=${encodeURIComponent(text)}`;
 }

@@ -4,12 +4,47 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Quote } from "lucide-react";
-import { dentists, services, story } from "@/data/clinic";
+import { getContent } from "@/data/content";
+import { localHref, type Lang } from "@/lib/i18n";
 import { Reveal } from "./Reveal";
 
-const filters = [{ id: "all", name: "Todo el equipo" }, ...services.filter((s) => s.id !== "primera-visita").map((s) => ({ id: s.id, name: s.name }))];
+const T = {
+  es: {
+    all: "Todo el equipo",
+    storyAlt: "Los Ángeles con palmeras al atardecer",
+    eyebrow: "Equipo e historia",
+    teamA: "Cinco especialistas, ",
+    teamB: "un mismo trato",
+    teamLead: "Elige a tu dentista o deja que te asignemos el primero disponible.",
+    filter: "Filtrar por tratamiento",
+    portrait: "Retrato de",
+    years: "años de experiencia",
+    book: "Pedir cita",
+    bookWith: "Pedir cita con",
+    noPref: "Sin preferencia",
+    firstAvail: "Primer dentista disponible",
+  },
+  en: {
+    all: "Whole team",
+    storyAlt: "Los Angeles with palm trees at sunset",
+    eyebrow: "Team & story",
+    teamA: "Five specialists, ",
+    teamB: "one way of caring",
+    teamLead: "Pick your dentist or let us assign the first one available.",
+    filter: "Filter by treatment",
+    portrait: "Portrait of",
+    years: "years of experience",
+    book: "Book",
+    bookWith: "Book with",
+    noPref: "No preference",
+    firstAvail: "First available dentist",
+  },
+};
 
-export function Team() {
+export function Team({ lang }: { lang: Lang }) {
+  const { dentists, services, story } = getContent(lang);
+  const t = T[lang];
+  const filters = [{ id: "all", name: t.all }, ...services.filter((s) => s.id !== "primera-visita").map((s) => ({ id: s.id, name: s.name }))];
   const [filter, setFilter] = useState("all");
 
   return (
@@ -22,7 +57,7 @@ export function Team() {
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <Reveal className="relative lg:col-span-6">
               <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-lift)] lg:-rotate-1">
-                <Image src={story.image} alt="Atardecer sobre Los Ángeles con palmeras" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+                <Image src={story.image} alt={t.storyAlt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
               </div>
               <ol className="card relative -mt-12 ml-auto w-[88%] p-5 md:-mt-16 md:w-[78%] md:p-6">
                 {story.milestones.map((m, i) => (
@@ -36,7 +71,7 @@ export function Team() {
 
             <Reveal delay={100} className="lg:col-span-6">
               <p className="eyebrow">
-                <b className="num">03</b> Equipo e historia
+                <b className="num">03</b> {t.eyebrow}
               </p>
               <h2 id="equipo-title" className="mt-5 font-display text-[42px] leading-[1.02] text-balance md:text-[58px]">
                 {story.title}
@@ -54,11 +89,12 @@ export function Team() {
           <div className="mt-24 flex flex-col gap-6 md:mt-32 md:flex-row md:items-end md:justify-between">
             <Reveal>
               <h3 className="font-display text-[36px] leading-tight md:text-[46px]">
-                Cinco especialistas, <span className="sunmark">un mismo trato</span>.
+                {t.teamA}
+                <span className="sunmark">{t.teamB}</span>.
               </h3>
-              <p className="mt-2 text-[16px] text-ink-2">Elige a tu dentista o deja que te asignemos el primero disponible.</p>
+              <p className="mt-2 text-[16px] text-ink-2">{t.teamLead}</p>
             </Reveal>
-            <div role="group" aria-label="Filtrar por tratamiento" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:justify-end md:px-0">
+            <div role="group" aria-label={t.filter} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:justify-end md:px-0">
               {filters.map((f) => (
                 <button
                   key={f.id}
@@ -87,12 +123,12 @@ export function Team() {
                     <div className="relative aspect-[4/5] overflow-hidden rounded-[1.4rem] bg-paper">
                       <Image
                         src={d.image}
-                        alt={`Retrato de ${d.name}`}
+                        alt={`${t.portrait} ${d.name}`}
                         fill
                         sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 76vw"
                         className="object-cover saturate-[0.85] transition-[transform,filter] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.03] group-hover:saturate-100"
                       />
-                      <span className="num absolute bottom-3 left-3 rounded-full bg-card/90 px-3 py-1 text-[12px] backdrop-blur">{d.years} años de experiencia</span>
+                      <span className="num absolute bottom-3 left-3 rounded-full bg-card/90 px-3 py-1 text-[12px] backdrop-blur">{d.years} {t.years}</span>
                     </div>
                     <div className="flex flex-1 flex-col px-3 pt-4 pb-2">
                       <p className="text-[12px] font-medium text-accent-deep">{d.role}</p>
@@ -106,12 +142,12 @@ export function Team() {
                         {d.license} · {d.languages.join(" · ")}
                       </p>
                       <Link
-                        href={`/reservar?dentista=${d.id}${filter !== "all" && match ? `&servicio=${filter}` : ""}`}
+                        href={localHref(lang, `/reservar?dentista=${d.id}${filter !== "all" && match ? `&servicio=${filter}` : ""}`)}
                         tabIndex={match ? 0 : -1}
                         className="mt-4 inline-flex h-10 items-center justify-between rounded-full bg-paper-2 px-4 text-[13px] font-medium transition-colors hover:bg-ink hover:text-paper"
-                        aria-label={`Pedir cita con ${d.name}`}
+                        aria-label={`${t.bookWith} ${d.name}`}
                       >
-                        Pedir cita <ArrowRight className="size-4" aria-hidden />
+                        {t.book} <ArrowRight className="size-4" aria-hidden />
                       </Link>
                     </div>
                   </article>
@@ -119,10 +155,10 @@ export function Team() {
               );
             })}
             <li className="w-[76%] shrink-0 snap-start sm:w-[44%] md:w-auto lg:hidden">
-              <Link href="/reservar" className="group flex h-full min-h-[260px] flex-col justify-between rounded-[var(--radius-card)] bg-ink p-6 text-paper">
-                <span className="text-[13px] text-paper/70">Sin preferencia</span>
+              <Link href={localHref(lang, "/reservar")} className="group flex h-full min-h-[260px] flex-col justify-between rounded-[var(--radius-card)] bg-ink p-6 text-paper">
+                <span className="text-[13px] text-paper/70">{t.noPref}</span>
                 <span className="flex items-end justify-between gap-3 font-display text-[30px] leading-tight">
-                  Primer dentista disponible <ArrowRight className="arrow mb-2 size-5 shrink-0" aria-hidden />
+                  {t.firstAvail} <ArrowRight className="arrow mb-2 size-5 shrink-0" aria-hidden />
                 </span>
               </Link>
             </li>
