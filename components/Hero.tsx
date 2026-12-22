@@ -23,7 +23,7 @@ export function Hero() {
             <span className="size-1.5 rounded-full bg-sea" aria-hidden /> Citas disponibles esta semana
           </span>
         </div>
-        <Reveal className="mt-6 text-ink md:mt-8">
+        <Reveal className="mt-6 w-[62%] max-w-[480px] text-ink sm:w-[44%] md:mt-8">
           <Wordmark />
         </Reveal>
 

@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
 /*
- * Tokens de diseño (v2 · LA). Para cambiar la identidad, edita solo este bloque.
- * paper/sand = fondos cálidos, ink = carbón suave (no negro puro),
- * accent = atardecer (CTA y estados activos), sun = brillo solar sutil,
- * sea = verde pacífico para señales clínicas de confianza.
+ * Tokens de diseño (v2.1 · LA, tono frío). Para cambiar la identidad, edita solo este bloque.
+ * paper = blancos clínicos ligeramente azulados, ink = azul pizarra oscuro,
+ * accent = turquesa del sillón (CTA y estados activos), sun = aguamarina clara
+ * para brillos y subrayados (el nombre se mantiene por compatibilidad),
+ * sea = azul pacífico para señales de confianza.
  */
 @theme {
-  --color-paper: #faf6f0;
-  --color-paper-2: #f2e9dd;
-  --color-card: #fffdf9;
-  --color-ink: #24211d;
-  --color-ink-2: #4b463f;
-  --color-mute: #857c71;
-  --color-line: #e7ddd0;
-  --color-accent: #df6a43;
-  --color-accent-deep: #c0532f;
+  --color-paper: #f4f8f9;
+  --color-paper-2: #e6eef0;
+  --color-card: #fbfdfe;
+  --color-ink: #16212a;
+  --color-ink-2: #3a4a54;
+  --color-mute: #61727c;
+  --color-line: #d9e3e6;
+  --color-accent: #0e7f7e;
+  --color-accent-deep: #0b6e6e;
   --color-accent-ink: #ffffff;
-  --color-sun: #f5c15f;
-  --color-sea: #2f6e6a;
-  --color-ok: #2f7d55;
+  --color-sun: #7fd6d3;
+  --color-sea: #1f6489;
+  --color-ok: #1f7a5a;
   --color-warn: #c2502a;
 
   --font-display: var(--font-instrument), "Times New Roman", serif;
@@ -29,8 +30,8 @@
   --radius-card: 1.75rem;
   --radius-panel: 2.5rem;
 
-  --shadow-soft: 0 1px 2px rgb(60 40 20 / 0.04), 0 8px 24px -12px rgb(60 40 20 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(60 40 20 / 0.05), 0 22px 40px -18px rgb(60 40 20 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(20 40 52 / 0.04), 0 8px 24px -12px rgb(20 40 52 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(20 40 52 / 0.05), 0 22px 40px -18px rgb(20 40 52 / 0.28);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -108,7 +109,7 @@
     height: 7px;
     border-radius: 999px;
     background: var(--color-sun);
-    box-shadow: 0 0 0 3px rgb(245 193 95 / 0.25);
+    box-shadow: 0 0 0 3px rgb(127 214 211 / 0.25);
   }
   .label {
     font-size: 12px;
@@ -215,14 +216,14 @@
   .field:focus {
     outline: none;
     border-color: var(--color-ink);
-    box-shadow: 0 0 0 4px rgb(245 193 95 / 0.35);
+    box-shadow: 0 0 0 4px rgb(127 214 211 / 0.35);
   }
   .field[aria-invalid="true"] {
     border-color: var(--color-warn);
   }
   /* Subrayado solar para la palabra clave de un titular */
   .sunmark {
-    background: linear-gradient(transparent 62%, rgb(245 193 95 / 0.55) 62%, rgb(245 193 95 / 0.55) 92%, transparent 92%);
+    background: linear-gradient(transparent 62%, rgb(127 214 211 / 0.55) 62%, rgb(127 214 211 / 0.55) 92%, transparent 92%);
     padding-inline: 0.06em;
   }
   /* Brillo cálido de fondo, muy sutil */
@@ -231,7 +232,7 @@
     position: absolute;
     border-radius: 999px;
     filter: blur(60px);
-    background: radial-gradient(circle, rgb(245 193 95 / 0.55), rgb(223 106 67 / 0.18) 55%, transparent 70%);
+    background: radial-gradient(circle, rgb(127 214 211 / 0.55), rgb(14 127 126 / 0.18) 55%, transparent 70%);
   }
 }
 

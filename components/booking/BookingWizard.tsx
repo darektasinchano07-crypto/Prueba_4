@@ -380,7 +380,7 @@ export function BookingWizard({ initialService, initialDentist, initialLocation 
         </div>
 
         {step < 4 && (
-          <div className="z-30 flex items-center gap-2 border-t border-line bg-card/95 p-3 backdrop-blur max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:shadow-[0_-8px_24px_-12px_rgb(36_33_29/0.18)] lg:sticky lg:bottom-0 lg:rounded-b-[var(--radius-card)] lg:px-5">
+          <div className="z-30 flex items-center gap-2 border-t border-line bg-card/95 p-3 backdrop-blur max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:shadow-[0_-8px_24px_-12px_rgb(22_33_42/0.18)] lg:sticky lg:bottom-0 lg:rounded-b-[var(--radius-card)] lg:px-5">
             <button type="button" onClick={() => go(step - 1)} disabled={step === 0} className="btn btn-ghost h-12 px-4 text-[14px] disabled:opacity-30">
               <ArrowLeft className="size-4" aria-hidden /> <span className="hidden sm:inline">Atrás</span>
             </button>
